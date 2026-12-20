@@ -9,8 +9,10 @@ In production the backend serves the built SPA from `frontend/dist/frontend/brow
 
 ## Commands
 
+Prefer the `justfile`. `just` lists the recipes; the main ones are `just dev`, `just lint`, `just test`, `just ci`, `just build`, `just update`. It loads `.env` and puts the rustup toolchain on PATH automatically.
+
 Backend (repo root):
-- `cargo loco start`: run the API on :5150. It needs `DATABASE_URL` and the OAuth env vars (see Config).
+- `cargo run -- start`: run the API on :5150. It needs `DATABASE_URL` and the OAuth env vars (see Config). The `cargo loco` alias is **not** configured in this repo (no `.cargo/config.toml`), so `cargo loco …` only works if loco-cli is installed.
 - `cargo build`, `cargo fmt --all --check`, `cargo clippy --all-targets`
 - `cargo test`: needs a reachable **MySQL** in `DATABASE_URL`, and uses `config/test.yaml`.
 - If `cargo` isn't on PATH (Homebrew rustup), use `rustup run stable cargo …` or prepend `$(dirname $(rustup which cargo))` to PATH.
@@ -43,7 +45,7 @@ The `mrbs_*` tables (area, room, entry, repeat, participants) are **not created 
 ## Dependency constraints — don't "fix" these blindly
 
 - **loco-rs is capped at 0.16.** loco-oauth2 0.5 requires `loco-rs ^0.16.3`, so moving to loco 1.x means replacing loco-oauth2.
-- **axum_session is pinned to 0.17.1, which is yanked.** loco-oauth2's `axum_session` feature needs `^0.17`. The pin lives only in Cargo.lock, so a plain `cargo update` errors. Re-pin with `cargo update -p axum_session --precise 0.17.1`.
+- **axum_session is pinned to 0.17.1, which is yanked.** loco-oauth2's `axum_session` feature needs `^0.17`. The pin lives only in Cargo.lock, so a plain `cargo update` errors. Use `just update`, which updates everything else. If the lock is ever regenerated, re-pin with `cargo update -p axum_session --precise 0.17.1`.
 - `validator` stays at 0.20 to match loco's `Validatable`.
 - `reqwest` stays at 0.12 to match loco-oauth2.
 - Frontend: upgrade Angular and `@ng-bootstrap/ng-bootstrap` together. ng-bootstrap's major is one behind Angular's (ng-bootstrap 21 goes with Angular 22). Use `ng update` one major at a time.
