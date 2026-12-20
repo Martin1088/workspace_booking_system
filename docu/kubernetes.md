@@ -39,7 +39,7 @@ The application expects the following environment variables:
 ## Setup mysql
 insert tables and database manual
 ```shell
-kubectl exec -i mysql-0 -- mysql -uworker -pworker mrbs < backup.sql
+kubectl exec -i mysql-0 -- mysql -uworker -pworker mrbs < charts/workspace-booking/files/backup.sql
 ```
 check if database and tables are present
 ```shell
