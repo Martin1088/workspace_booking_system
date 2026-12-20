@@ -1,5 +1,5 @@
 import {Component, OnInit} from '@angular/core';
-import {CommonModule} from '@angular/common';
+
 import {FormsModule} from '@angular/forms';
 import {FetchService} from '../services/fetch.service';
 import {HeaderJoinSelectComponent} from '../components/header-join-select/header-join-select.component';
@@ -9,7 +9,7 @@ import {OverviewTableComponent} from '../components/overview-table/overview-tabl
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
+  imports: [FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
   templateUrl: './today.component.html',
   styleUrl: './today.component.css'
 })

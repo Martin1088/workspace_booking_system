@@ -1,5 +1,5 @@
 import {Component, inject} from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { FetchService } from './services/fetch.service';
 import { NavbarComponent } from './navbar/navbar.component';
 import { TodayComponent } from './today/today.component';

@@ -1,13 +1,13 @@
 import { Component } from '@angular/core';
 import { FetchService } from '../../services/fetch.service';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
 import {AdminService} from '../../services/admin.service';
 
 @Component({
   selector: 'app-admin-fn',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-fn.component.html',
   styleUrl: './admin-fn.component.css'
 })

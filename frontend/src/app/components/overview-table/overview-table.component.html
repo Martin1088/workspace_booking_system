@@ -7,33 +7,40 @@
       </tr>
     </thead>
     <tbody>
-      <tr *ngFor="let room of res">
-        <td>
-          {{ room.room_name }}<br />
-          {{ room.description }}
-          @if (room.capacity <= room.participants.length) {
-            <span>⚠️</span>
-          }
-        </td>
-        <td>
-          <div *ngFor="let p of room.participants" class="">
-            {{ getName(p.username) }}<br />
-            <button
-              class="btn btn-sm btn-danger ms-2"
-              (click)="deleteJoin(p.id)"
-              [disabled]="loading"
-            >
-              <span
-                *ngIf="loading"
-                class="spinner-border spinner-border-sm"
-                role="status"
-                aria-hidden="true"
-              ></span>
-              <span *ngIf="!loading">Delete</span>
-            </button>
-          </div>
-        </td>
-      </tr>
+      @for (room of res; track room) {
+        <tr>
+          <td>
+            {{ room.room_name }}<br />
+            {{ room.description }}
+            @if (room.capacity <= room.participants.length) {
+              <span>⚠️</span>
+            }
+          </td>
+          <td>
+            @for (p of room.participants; track p) {
+              <div class="">
+                {{ getName(p.username) }}<br />
+                <button
+                  class="btn btn-sm btn-danger ms-2"
+                  (click)="deleteJoin(p.id)"
+                  [disabled]="loading"
+                  >
+                  @if (loading) {
+                    <span
+                      class="spinner-border spinner-border-sm"
+                      role="status"
+                      aria-hidden="true"
+                    ></span>
+                  }
+                  @if (!loading) {
+                    <span>Delete</span>
+                  }
+                </button>
+              </div>
+            }
+          </td>
+        </tr>
+      }
     </tbody>
   </table>
 </div>
