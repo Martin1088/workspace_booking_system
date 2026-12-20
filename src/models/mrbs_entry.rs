@@ -1,8 +1,4 @@
-use chrono::{FixedOffset, Utc};
-use loco_rs::prelude::*;
-use sea_orm::{Condition, QuerySelect};
-use sea_orm::entity::prelude::*;
-use tracing::info;
+pub use super::_entities::mrbs_entry::{ActiveModel, Entity, Model};
 use crate::models::_entities::mrbs_entry;
 use crate::models::help_fn::TimeFunctions;
 use crate::models::mrbs_participants::MrbsParticipants;
@@ -10,7 +6,11 @@ use crate::models::mrbs_repeat::MrbsRepeat;
 use crate::models::mrbs_room::RoomsRelatedData;
 use crate::response_type::error::ErrorType;
 use crate::response_type::success::ResponseType;
-pub use super::_entities::mrbs_entry::{ActiveModel, Model, Entity};
+use chrono::{FixedOffset, Utc};
+use loco_rs::prelude::*;
+use sea_orm::entity::prelude::*;
+use sea_orm::{Condition, QuerySelect};
+use tracing::info;
 pub type MrbsEntry = Entity;
 pub type MrbsEntryActiveModel = ActiveModel;
 #[async_trait::async_trait]
@@ -31,11 +31,13 @@ impl ActiveModel {
         let default_end: u32 = 17;
         let allow_registration: i8 = 1; //default
         let entry_type: i32 = 1; // default
-        let entry_date = match current { 
-            Some(current) => {current},
+        let entry_date = match current {
+            Some(current) => current,
             None => Utc::now().with_timezone(&FixedOffset::east_opt(2 * 3600).unwrap()),
         };
-        let repeat_id = MrbsRepeat::check_repeat_room(db, room_id, entry_date).await.ok();
+        let repeat_id = MrbsRepeat::check_repeat_room(db, room_id, entry_date)
+            .await
+            .ok();
 
         let new_entry = mrbs_entry::ActiveModel {
             room_id: Set(room_id),
@@ -57,7 +59,7 @@ impl ActiveModel {
             .map_err(|_| ErrorType::DBError.into_response())?;
         Ok(res_id.last_insert_id)
     }
-    
+
     pub async fn delete_entry_by_id(
         db: &DatabaseConnection,
         entry_id: i32,
@@ -77,7 +79,7 @@ impl Entity {
     pub async fn find_by_day_range(
         db: &DatabaseConnection,
         rooms: &mut RoomsRelatedData,
-        day_range: (i32, i32)
+        day_range: (i32, i32),
     ) -> Result<(), Response> {
         let condition_day = Condition::all()
             .add(mrbs_entry::Column::RoomId.eq(rooms.id))
@@ -86,9 +88,7 @@ impl Entity {
         let entryid_limit: Option<(i32, i32)> = MrbsEntry::find()
             .filter(condition_day)
             .select_only()
-            .columns(
-                [mrbs_entry::Column::Id, mrbs_entry::Column::RegistrantLimit]
-            )
+            .columns([mrbs_entry::Column::Id, mrbs_entry::Column::RegistrantLimit])
             .into_tuple()
             .one(db)
             .await
@@ -96,7 +96,7 @@ impl Entity {
         // all participants for all rooms and there paricipants_id default 0
         match entryid_limit {
             Some(e) => {
-                let participants_collection = MrbsParticipants::find_by_entry_id(  db, e.0).await?;
+                let participants_collection = MrbsParticipants::find_by_entry_id(db, e.0).await?;
                 rooms.participants = participants_collection;
                 rooms.entry_id = Some(e.0);
                 rooms.registration_limit = e.1;
@@ -108,37 +108,45 @@ impl Entity {
         }
         Ok(())
     }
-    
-    pub async fn get_limit_by_entry_id(db: &DatabaseConnection, entry_id: i32) -> Result<Option<i32>, Response>{
-        Ok(MrbsEntry::find()
+
+    pub async fn get_limit_by_entry_id(
+        db: &DatabaseConnection,
+        entry_id: i32,
+    ) -> Result<Option<i32>, Response> {
+        MrbsEntry::find()
             .filter(mrbs_entry::Column::Id.eq(entry_id))
             .select_only()
             .column(mrbs_entry::Column::RegistrantLimit)
             .into_tuple()
             .one(db)
             .await
-            .map_err(|_error| ErrorType::NoEntry {
-                message: _error.to_string() + "limit",
-            }.into_response())?)
+            .map_err(|_error| {
+                ErrorType::NoEntry {
+                    message: _error.to_string() + "limit",
+                }
+                .into_response()
+            })
     }
-    
-    pub async fn get_entry_id_by_day_range(db: &DatabaseConnection, room_id: i32, date: (i32, i32)) -> Result<Option<i32>, Response> {
+
+    pub async fn get_entry_id_by_day_range(
+        db: &DatabaseConnection,
+        room_id: i32,
+        date: (i32, i32),
+    ) -> Result<Option<i32>, Response> {
         let condition_day = Condition::all()
             .add(mrbs_entry::Column::RoomId.eq(room_id))
             .add(mrbs_entry::Column::StartTime.gte(date.0))
             .add(mrbs_entry::Column::EndTime.lte(date.1));
 
-        Ok(MrbsEntry::find()
+        MrbsEntry::find()
             .filter(condition_day)
             .select_only()
             .columns([mrbs_entry::Column::Id])
             .into_tuple()
             .one(db)
             .await
-            .map_err(|_error| ErrorType::DBError.into_response())?)
+            .map_err(|_error| ErrorType::DBError.into_response())
     }
-
-    
 
     pub async fn check_entry_roomid(
         db: &DatabaseConnection,
@@ -163,5 +171,4 @@ impl Entity {
             Err(_) => Err(ErrorType::GivenTimeIsNotRCF3339.into_response())?,
         }
     }
-
 }

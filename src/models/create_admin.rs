@@ -23,14 +23,7 @@ pub async fn operate_room<T: RoomOperation>(
     key_id: Option<i32>,
     operation: &T,
 ) -> Result<Response, Response> {
-    operation
-        .apply(
-            db,
-            params,
-            key_id,
-            "",
-        )
-        .await
+    operation.apply(db, params, key_id, "").await
 }
 
 pub struct CreateRoom;
@@ -42,10 +35,7 @@ impl RoomOperation for CreateRoom {
         _key_id: Option<i32>,
         _username: &str,
     ) -> Result<Response, Response> {
-        MrbsRoomActiveModel::create_room(
-            db,
-            &params.area_id,
-            &params).await?;
+        MrbsRoomActiveModel::create_room(db, &params.area_id, &params).await?;
         Ok(ResponseType::SuccessfulJoined.into_response())
     }
 }
@@ -60,8 +50,8 @@ impl RoomOperation for UpdateRoom {
         _username: &str,
     ) -> Result<Response, Response> {
         let room_id = key_id.ok_or_else(|| ErrorType::NoEntryIDFound.into_response())?;
-        let mut room_model = MrbsRoom::find_by_room_id_all(db, &room_id).await?;
-        MrbsRoomActiveModel::update_room(db, &params, &mut room_model).await?;
+        let room_model = MrbsRoom::find_by_room_id_all(db, &room_id).await?;
+        MrbsRoomActiveModel::update_room(db, &params, &room_model).await?;
         Ok(ResponseType::SuccessfulJoined.into_response())
     }
 }
@@ -71,7 +61,7 @@ impl RoomOperation for DeleteRoom {
     async fn apply(
         &self,
         db: &DatabaseConnection,
-        params: CreateRoomQuery,
+        _params: CreateRoomQuery,
         key_id: Option<i32>,
         _username: &str,
     ) -> Result<Response, Response> {
@@ -156,10 +146,14 @@ impl AreaOperation for DeleteArea {
         _area: Option<String>,
         key_id: Option<i32>,
     ) -> Result<Response, Response> {
-        MrbsAreaActiveModel::delete_area(db, match key_id {
-            Some(i) => i,
-            None => return Err(ErrorType::NoEntryIDFound.into_response())?,
-        }).await?;
+        MrbsAreaActiveModel::delete_area(
+            db,
+            match key_id {
+                Some(i) => i,
+                None => return Err(ErrorType::NoEntryIDFound.into_response())?,
+            },
+        )
+        .await?;
         Ok(ResponseType::SuccessfulJoined.into_response())
     }
 }

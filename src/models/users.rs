@@ -1,3 +1,5 @@
+pub use super::_entities::users::{self, ActiveModel, Entity, Model};
+use crate::response_type::error::ErrorType;
 use async_trait::async_trait;
 use chrono::{offset::Local, Duration};
 use loco_rs::{auth::jwt, hash, prelude::*};
@@ -6,8 +8,6 @@ use serde::{Deserialize, Serialize};
 use serde_json::Map;
 use tracing::debug;
 use uuid::Uuid;
-use crate::response_type::error::ErrorType;
-pub use super::_entities::users::{self, ActiveModel, Entity, Model};
 
 pub const MAGIC_LINK_LENGTH: i8 = 32;
 pub const MAGIC_LINK_EXPIRATION_MIN: i8 = 5;
@@ -29,7 +29,7 @@ pub struct RegisterParams {
 pub struct Validator {
     #[validate(length(min = 2, message = "Name must be at least 2 characters long."))]
     pub name: String,
-    #[validate(custom(function = "validation::is_valid_email"))]
+    #[validate(email(message = "invalid email"))]
     pub email: String,
 }
 
@@ -65,21 +65,21 @@ impl Authenticable for Model {
 }
 
 impl Model {
-    /// finds all users 
+    /// finds all users
     ///
     /// # Errors
     ///
     /// When could not find users DB query error
     pub async fn find_all_users(db: &DatabaseConnection) -> Result<Vec<String>, Response> {
-         users::Entity::find()
+        users::Entity::find()
             .select_only()
             .column(users::Column::Name)
             .into_tuple::<String>()
             .all(db)
             .await
-            .map_err(|e| ErrorType::DBError.into_response())
+            .map_err(|_e| ErrorType::DBError.into_response())
     }
-    
+
     /// finds a user by the provided email
     ///
     /// # Errors
@@ -265,7 +265,11 @@ impl Model {
     /// when could not convert user claims to jwt token
     pub fn generate_jwt(&self, secret: &str, expiration: &u64) -> ModelResult<String> {
         debug!("jwt create");
-        let j = jwt::JWT::new(secret).generate_token(expiration.to_owned(), String::from_utf8_lossy(&self.pid).to_string(), Map::new())?;
+        let j = jwt::JWT::new(secret).generate_token(
+            expiration.to_owned(),
+            String::from_utf8_lossy(&self.pid).to_string(),
+            Map::new(),
+        )?;
         debug!("{:#?}", j);
         Ok(j)
     }

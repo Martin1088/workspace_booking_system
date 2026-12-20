@@ -16,13 +16,18 @@ impl MigrationTrait for Migration {
                 ("expires_at", ColType::TimestampWithTimeZone),
                 ("user_id", ColType::Integer),
             ],
-            &[]
-        ).await
+            &[],
+        )
+        .await
     }
 
     async fn down(&self, manager: &SchemaManager) -> Result<(), DbErr> {
         manager
-            .drop_table(Table::drop().table(Alias::new("o_auth2_sessions")).to_owned())
+            .drop_table(
+                Table::drop()
+                    .table(Alias::new("o_auth2_sessions"))
+                    .to_owned(),
+            )
             .await
     }
 }

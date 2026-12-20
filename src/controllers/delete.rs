@@ -1,12 +1,11 @@
-use loco_rs::prelude::*;
-use axum::debug_handler;
-use crate::models::mrbs_entry::{MrbsEntry, MrbsEntryActiveModel};
 use crate::models::mrbs_participants::ActiveModel;
+use axum::debug_handler;
+use loco_rs::prelude::*;
 
 #[debug_handler]
 pub async fn delete_join(
     State(ctx): State<AppContext>,
-    Path(id): Path<i32>
+    Path(id): Path<i32>,
 ) -> Result<Response, Response> {
     ActiveModel::delete_participant(&ctx.db, id).await
 }

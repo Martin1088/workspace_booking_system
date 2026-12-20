@@ -1,11 +1,11 @@
-use chrono::{DateTime, Datelike, Duration, FixedOffset, Weekday};
-use loco_rs::prelude::*;
-use sea_orm::DatabaseConnection;
 use crate::models::mrbs_area::{AreaRelatedData, MrbsArea};
 use crate::models::mrbs_entry::{MrbsEntry, MrbsEntryActiveModel};
 use crate::models::mrbs_participants::MrbsParticipantsActiveModel;
 use crate::response_type::error::ErrorType;
 use crate::response_type::success::ResponseType;
+use chrono::{DateTime, Datelike, Duration, FixedOffset, Weekday};
+use loco_rs::prelude::*;
+use sea_orm::DatabaseConnection;
 
 pub trait EntryOperation {
     fn apply(
@@ -32,12 +32,18 @@ impl EntryOperation for CreateOperation {
             .await?
             .is_none()
         {
-            MrbsEntryActiveModel::set_entry_default(db, Some(current), room_id, room_name, room_capacity).await?;
+            MrbsEntryActiveModel::set_entry_default(
+                db,
+                Some(current),
+                room_id,
+                room_name,
+                room_capacity,
+            )
+            .await?;
         }
         Ok(())
     }
 }
-
 
 pub async fn operate_entry<T: EntryOperation>(
     db: &DatabaseConnection,
@@ -68,18 +74,13 @@ pub async fn operate_entry<T: EntryOperation>(
                 }
             }
         }
-        current = current + Duration::days(1);
+        current += Duration::days(1);
     }
     Ok(ResponseType::SuccessfulJoined.into_response())
 }
 
-
-pub async fn delete_entry(
-    db: &DatabaseConnection,
-    entry_id: i32,
-) -> Result<(), Response> {
+pub async fn delete_entry(db: &DatabaseConnection, entry_id: i32) -> Result<(), Response> {
     MrbsEntryActiveModel::delete_entry_by_id(db, entry_id).await?;
     MrbsParticipantsActiveModel::delete_participant(db, entry_id).await?;
     Ok(())
 }
-

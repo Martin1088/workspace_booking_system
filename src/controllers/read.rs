@@ -1,3 +1,4 @@
+use crate::models::_entities::users;
 use crate::models::help_fn::TimeFunctions;
 use crate::models::mrbs_area::{AreaRelatedData, MrbsArea, WeekOverview};
 use crate::models::mrbs_entry::MrbsEntry;
@@ -6,10 +7,9 @@ use crate::response_type::success::ResponseType;
 use chrono::{Datelike, Duration, Utc};
 use loco_rs::app::AppContext;
 use loco_rs::controller::Routes;
-use loco_rs::prelude::{post, get, IntoResponse, Json, Response, State};
+use loco_rs::prelude::{get, post, IntoResponse, Json, Response, State};
 use sea_orm::DatabaseConnection;
 use serde::{Deserialize, Serialize};
-use crate::models::_entities::users;
 
 #[derive(Debug, Deserialize, Serialize)]
 pub struct OverviewQuery {
@@ -65,8 +65,8 @@ pub async fn get_overview_week(
         let start_of_day = Utc::now().date_naive().and_hms_opt(0, 0, 0).unwrap(); // only default time
         start_of_day.and_utc().to_rfc3339()
     });
-    let mut date_week =
-        TimeFunctions::get_monday(&timegiven).map_err(|_error| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
+    let mut date_week = TimeFunctions::get_monday(&timegiven)
+        .map_err(|_error| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
     let mut weekday_result = date_week.weekday();
     for _i in 0..5 {
         let dayview = get_overview_day(db, date_week.to_rfc3339()).await?;
@@ -81,7 +81,7 @@ pub async fn get_overview_week(
             }
             _ => return Err(ErrorType::WeekOverviewCoundNotBeProvided.into_response()),
         }
-        date_week = date_week + Duration::days(1);
+        date_week += Duration::days(1);
         weekday_result = weekday_result.succ();
     }
     Ok(ResponseType::ResultOverviewweek {
@@ -91,16 +91,11 @@ pub async fn get_overview_week(
 }
 
 #[axum::debug_handler]
-pub async fn get_users(
-    ctx: State<AppContext>,
-) -> Result<Response, Response> {
+pub async fn get_users(ctx: State<AppContext>) -> Result<Response, Response> {
     let db: &DatabaseConnection = &ctx.db;
     let res: Vec<String> = users::Model::find_all_users(db).await?;
-    Ok(ResponseType::AllUsers {
-        result: res
-    }.into_response())
+    Ok(ResponseType::AllUsers { result: res }.into_response())
 }
-
 
 pub fn routes() -> Routes {
     Routes::new()

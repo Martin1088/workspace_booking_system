@@ -13,9 +13,9 @@ use loco_rs::{
 use migration::Migrator;
 use std::path::Path;
 
+use crate::initializers;
 #[allow(unused_imports)]
 use crate::{controllers, models::_entities::users, tasks};
-use crate::initializers;
 
 pub struct App;
 #[async_trait]
@@ -46,8 +46,7 @@ impl Hooks for App {
         Ok(vec![
             Box::new(initializers::axum_session::AxumSessionInitializer),
             Box::new(initializers::oauth2::OAuth2StoreInitializer),
-        ]
-        )
+        ])
     }
 
     fn routes(_ctx: &AppContext) -> AppRoutes {

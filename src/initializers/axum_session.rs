@@ -2,11 +2,9 @@ use async_trait::async_trait;
 use axum::Router as AxumRouter;
 use axum_extra::extract::cookie::SameSite;
 use axum_session_sqlx::SessionMySqlPool;
-use loco_rs::config::{Config, Initializers};
-use loco_rs::db::connect;
+use loco_rs::config::Initializers;
 use loco_rs::prelude::*;
 use serde::Deserialize;
-use tracing::info;
 
 #[derive(Debug, Deserialize, Clone)]
 struct AxumSessionCookieCfg {
@@ -19,7 +17,8 @@ struct AxumSessionCookieCfg {
 
 // Mapping der loco.yaml → initializers.axum_session.cookie_config
 fn read_axum_session_cfg(app_cfg: &Option<Initializers>) -> AxumSessionCookieCfg {
-    app_cfg.clone()
+    app_cfg
+        .clone()
         .expect("No config for axum_session")
         .get("axum_session")
         .expect("Axum session config must exist")
@@ -51,8 +50,6 @@ impl Initializer for AxumSessionInitializer {
     }
 
     async fn after_routes(&self, router: AxumRouter, ctx: &AppContext) -> Result<AxumRouter> {
-        let conn = connect(&ctx.config.database).await?;
-        let t= &ctx.config;
         let c = ctx.db.get_mysql_connection_pool();
         let config_env = read_axum_session_cfg(&ctx.config.initializers);
         // Create the session store configuration
@@ -68,10 +65,7 @@ impl Initializer for AxumSessionInitializer {
         let st = SessionMySqlPool::from(c.clone());
         // Create the session store
         let session_store =
-            axum_session::SessionStore::<SessionMySqlPool>::new(
-                Some(st), 
-                session_config
-            )
+            axum_session::SessionStore::<SessionMySqlPool>::new(Some(st), session_config)
                 .await
                 .unwrap();
         // Add the session store to the AxumRouter as an extension

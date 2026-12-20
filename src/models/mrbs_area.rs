@@ -1,11 +1,11 @@
+pub use super::_entities::mrbs_area::{ActiveModel, Entity, Model};
+use crate::models::_entities::mrbs_area;
+use crate::models::mrbs_room::{MrbsRoom, RoomsRelatedData};
+use crate::response_type::error::ErrorType;
 use loco_rs::prelude::{IntoResponse, Response};
 use sea_orm::entity::prelude::*;
 use sea_orm::{FromQueryResult, QuerySelect, Set};
-pub use super::_entities::mrbs_area::{ActiveModel, Model, Entity};
 use serde::{Deserialize, Serialize};
-use crate::models::_entities::{mrbs_area};
-use crate::models::mrbs_room::{MrbsRoom, RoomsRelatedData};
-use crate::response_type::error::ErrorType;
 pub type MrbsArea = Entity;
 pub type MrbsAreaActiveModel = ActiveModel;
 
@@ -32,7 +32,7 @@ impl Model {}
 
 // implement your write-oriented logic here
 impl ActiveModel {
-    pub async fn create_area(db: &DatabaseConnection,area_name: String) -> Result<() ,Response> {
+    pub async fn create_area(db: &DatabaseConnection, area_name: String) -> Result<(), Response> {
         let new_area = mrbs_area::ActiveModel {
             area_name: Set(Some(area_name.clone())),
             sort_key: Set(area_name),
@@ -44,8 +44,12 @@ impl ActiveModel {
             .map_err(|_| ErrorType::DBError.into_response())?;
         Ok(())
     }
-    
-    pub async fn update_area(db: &DatabaseConnection, model_area: &Model, area_name: String)  -> Result<(),Response> {
+
+    pub async fn update_area(
+        db: &DatabaseConnection,
+        model_area: &Model,
+        area_name: String,
+    ) -> Result<(), Response> {
         let mut change_area: ActiveModel = model_area.clone().into();
         change_area.area_name = Set(Some(area_name.clone()));
         change_area.sort_key = Set(area_name.clone());
@@ -55,8 +59,8 @@ impl ActiveModel {
             .map_err(|_e| ErrorType::DBError.into_response())?;
         Ok(())
     }
-    
-    pub async fn delete_area(db: &DatabaseConnection, area_id: i32)  -> Result<(),Response> {
+
+    pub async fn delete_area(db: &DatabaseConnection, area_id: i32) -> Result<(), Response> {
         let result = mrbs_area::Entity::delete_by_id(area_id)
             .exec(db)
             .await
@@ -87,12 +91,15 @@ impl Entity {
         }
         Ok(area)
     }
-    
-    pub async fn find_area_by_id_all(db: &DatabaseConnection, area_id: i32) -> Result<Model, Response> {
-         Ok(mrbs_area::Entity::find_by_id(area_id)
+
+    pub async fn find_area_by_id_all(
+        db: &DatabaseConnection,
+        area_id: i32,
+    ) -> Result<Model, Response> {
+        mrbs_area::Entity::find_by_id(area_id)
             .one(db)
             .await
             .map_err(|_e| ErrorType::NoEntryIDFound.into_response())?
-            .ok_or(ErrorType::NoEntryIDFound.into_response())?)
+            .ok_or(ErrorType::NoEntryIDFound.into_response())
     }
 }

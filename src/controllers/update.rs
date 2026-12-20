@@ -125,14 +125,14 @@ pub async fn joinroom_id(
     State(ctx): State<AppContext>,
     Json(params): Json<JoinRoomIdQuery>,
 ) -> std::result::Result<Response, Response> {
-    Ok(joinroom(
+    joinroom(
         &ctx.db,
         None,
-        Some(params.room_id.clone()),
+        Some(params.room_id),
         params.date.clone(),
         &params.username,
     )
-    .await?)
+    .await
 }
 
 #[axum::debug_handler]
@@ -140,14 +140,7 @@ pub async fn joinroom_via_entry_id(
     State(ctx): State<AppContext>,
     Json(params): Json<JoinRoomViaEntryIdQuery>,
 ) -> std::result::Result<Response, Response> {
-    Ok(joinroom(
-        &ctx.db,
-        Some(params.entry_id.clone()),
-        None,
-        None,
-        &params.username,
-    )
-    .await?)
+    joinroom(&ctx.db, Some(params.entry_id), None, None, &params.username).await
 }
 
 #[axum::debug_handler]
@@ -155,13 +148,13 @@ pub async fn joinrooms_dates(
     State(ctx): State<AppContext>,
     Json(params): Json<JoinRoomsQuery>,
 ) -> std::result::Result<Response, Response> {
-    Ok(joinrooms(
+    joinrooms(
         &ctx.db,
-        params.room_id.clone(),
+        params.room_id,
         params.dates.clone(),
         &params.username,
     )
-    .await?)
+    .await
 }
 
 pub fn routes() -> Routes {

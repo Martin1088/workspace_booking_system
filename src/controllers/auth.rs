@@ -74,11 +74,17 @@ async fn verify(State(ctx): State<AppContext>, Path(token): Path<String>) -> Res
     let user = users::Model::find_by_verification_token(&ctx.db, &token).await?;
 
     if user.email_verified_at.is_some() {
-        tracing::info!(pid = String::from_utf8_lossy(&user.pid).to_string(), "user already verified");
+        tracing::info!(
+            pid = String::from_utf8_lossy(&user.pid).to_string(),
+            "user already verified"
+        );
     } else {
         let active_model = user.into_active_model();
         let user = active_model.verified(&ctx.db).await?;
-        tracing::info!(pid = String::from_utf8_lossy(&user.pid).to_string(), "user verified");
+        tracing::info!(
+            pid = String::from_utf8_lossy(&user.pid).to_string(),
+            "user verified"
+        );
     }
 
     format::json(())
