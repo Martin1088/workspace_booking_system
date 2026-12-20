@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Area } from '../models/roomplanner';
 import { FetchService } from '../services/fetch.service';
 
@@ -7,6 +7,7 @@ import { FetchService } from '../services/fetch.service';
   standalone: true,
   imports: [],
   templateUrl: './office-layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './office-layout.component.css'
 })
 

@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
 
@@ -8,6 +8,7 @@ import { FetchService } from '../../services/fetch.service';
   standalone: true,
   imports: [],
   templateUrl: './overview-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './overview-table.component.css'
 })
 export class OverviewTableComponent {

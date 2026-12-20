@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Area, Room} from '../../models/roomplanner';
 import {FetchService} from '../../services/fetch.service';
 
@@ -12,6 +12,7 @@ import {AdminService} from '../../services/admin.service';
   standalone: true,
   imports: [FormAreaComponent, FormUpdateRoomComponent, FormRoomComponent],
   templateUrl: './admin-create-area-room.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-create-area-room.component.css'
 })
 export class AdminCreateAreaRoomComponent implements OnInit {

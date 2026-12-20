@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {LoadingModalComponent} from '../loading-modal/loading-modal.component';
 import {AdminService} from '../../services/admin.service';
@@ -9,6 +9,7 @@ import {FetchService} from '../../services/fetch.service';
   standalone: true,
   imports: [FormsModule, LoadingModalComponent ],
   templateUrl: './form-area.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './form-area.component.css'
 })
 export class FormAreaComponent {

@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 
 import { FetchService } from './services/fetch.service';
 import { NavbarComponent } from './navbar/navbar.component';
@@ -17,6 +17,7 @@ import { AuthService } from './services/auth.service';
     RouterOutlet, NavbarComponent
   ],
   templateUrl: './app.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.component.css',
   // providers: [FetchService]
 })
