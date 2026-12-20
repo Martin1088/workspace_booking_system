@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
@@ -7,8 +7,9 @@ import { FetchService } from '../../services/fetch.service';
 @Component({
   selector: 'app-header-join-select',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './header-join-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./header-join-select.component.css']
 })
 export class HeaderJoinSelectComponent {

@@ -1,12 +1,12 @@
 pub mod _entities;
-pub mod users;
+pub mod create_admin;
+pub mod default_entries;
+pub mod help_fn;
 pub mod mrbs_area;
-pub mod mrbs_room;
 pub mod mrbs_entry;
 pub mod mrbs_participants;
 pub mod mrbs_repeat;
-pub mod default_entries;
-pub mod help_fn;
-pub mod create_admin;
+pub mod mrbs_room;
 pub mod o_auth2_sessions;
 pub mod oauth_user;
+pub mod users;

@@ -77,11 +77,8 @@ impl ActiveModel {
             .map_err(|_e| ErrorType::DBError.into_response())?;
         Ok(())
     }
-    
-    pub async fn delete_room(
-        db: &DatabaseConnection,
-        room_id: &i32,
-    ) -> Result<(), Response> {
+
+    pub async fn delete_room(db: &DatabaseConnection, room_id: &i32) -> Result<(), Response> {
         mrbs_room::Entity::delete_by_id(room_id.to_owned())
             .exec(db)
             .await
@@ -116,7 +113,7 @@ impl Entity {
         db: &DatabaseConnection,
         room_id: i32,
     ) -> Result<Option<RoomData>, Response> {
-        Ok(MrbsRoom::find_by_id(room_id)
+        MrbsRoom::find_by_id(room_id)
             .select_only()
             .columns([
                 mrbs_room::Column::RoomName,
@@ -126,16 +123,16 @@ impl Entity {
             .into_model::<RoomData>()
             .one(db)
             .await
-            .map_err(|_error| ErrorType::DBError.into_response())?)
+            .map_err(|_error| ErrorType::DBError.into_response())
     }
     pub async fn find_by_room_id_all(
         db: &DatabaseConnection,
         room_id: &i32,
     ) -> Result<Model, Response> {
-        Ok(mrbs_room::Entity::find_by_id(room_id.to_owned())
+        mrbs_room::Entity::find_by_id(room_id.to_owned())
             .one(db)
             .await
             .map_err(|_e| ErrorType::NoRoomIDFound.into_response())?
-            .ok_or(ErrorType::NoRoomIDFound.into_response())?)
+            .ok_or(ErrorType::NoRoomIDFound.into_response())
     }
 }

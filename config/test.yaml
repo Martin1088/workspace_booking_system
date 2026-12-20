@@ -24,14 +24,15 @@ server:
   middlewares: 
     fallback:
       enable: false
+    # Disabled in tests: API/model tests don't need the built SPA.
     static:
-      enable: true
+      enable: false
       must_exist: true
       precompressed: false
       folder:
         uri: "/"
-        path: "frontend/dist"
-      fallback: "frontend/dist/index.html"
+        path: "frontend/dist/frontend/browser"
+      fallback: "frontend/dist/frontend/browser/index.html"
 
 # Worker Configuration
 workers:
@@ -61,11 +62,40 @@ mailer:
     #   password:
 
 # Initializers Configuration
-# initializers:
-#  oauth2:
-#    authorization_code: # Authorization code grant type
-#      - client_identifier: google # Identifier for the OAuth2 provider. Replace 'google' with your provider's name if different, must be unique within the oauth2 config.
-#        ... other fields
+# Test-only initializer config. Values are dummies; no real provider is contacted.
+initializers:
+  oauth2:
+    secret_key: "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64"
+    authorization_code:
+      - client_identifier: authentik
+        client_credentials:
+          client_id: test-client
+          client_secret: test-secret
+          auth_type: request_body
+        url_config:
+          auth_url: http://localhost:9000/application/o/authorize/
+          token_url: http://localhost:9000/application/o/token/
+          redirect_url: http://localhost:5150/api/oauth2/authentik/callback/cookie
+          profile_url: http://localhost:9000/application/o/userinfo/
+          scopes:
+            - openid
+            - email
+            - profile
+        cookie_config:
+          protected_url: http://localhost:5150/
+          cookie_secure: false
+          cookie_path: "/"
+          cookie_domain: localhost
+          cookie_http_only: true
+          cookie_same_site: Lax
+        timeout_seconds: 600
+  axum_session:
+    cookie_config:
+      cookie_secure: false
+      cookie_path: "/"
+      cookie_domain: localhost
+      cookie_http_only: true
+      cookie_same_site: Lax
 
 # Database Configuration
 database:

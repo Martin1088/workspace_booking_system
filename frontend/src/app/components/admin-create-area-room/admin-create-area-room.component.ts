@@ -1,7 +1,7 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {Area, Room} from '../../models/roomplanner';
 import {FetchService} from '../../services/fetch.service';
-import {CommonModule} from '@angular/common';
+
 import {FormAreaComponent} from '../form-area/form-area.component';
 import {FormUpdateRoomComponent} from '../form-update-room/form-update-room.component';
 import {FormRoomComponent} from '../form-room/form-room.component';
@@ -10,8 +10,9 @@ import {AdminService} from '../../services/admin.service';
 @Component({
   selector: 'app-admin-create-area-room',
   standalone: true,
-  imports: [CommonModule, FormAreaComponent, FormUpdateRoomComponent, FormRoomComponent],
+  imports: [FormAreaComponent, FormUpdateRoomComponent, FormRoomComponent],
   templateUrl: './admin-create-area-room.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-create-area-room.component.css'
 })
 export class AdminCreateAreaRoomComponent implements OnInit {

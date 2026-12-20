@@ -12,7 +12,7 @@ impl MigratorTrait for Migrator {
         vec![
             Box::new(m20220101_000001_users::Migration),
             // inject-above (do not remove this comment)
-            Box::new(m250714_000002_oauth2_sessions::Migration)
+            Box::new(m250714_000002_oauth2_sessions::Migration),
         ]
     }
 }

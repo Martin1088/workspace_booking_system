@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { AdminService } from '../services/admin.service';
 import { Area } from '../models/roomplanner';
 import { AdminCreateAreaRoomComponent } from '../components/admin-create-area-room/admin-create-area-room.component';
@@ -10,6 +10,7 @@ import {FetchService} from '../services/fetch.service';
   standalone: true,
   imports: [AdminCreateAreaRoomComponent, AdminFnComponent],
   templateUrl: './admin-create.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-create.component.css'
 })
 export class AdminCreateComponent {

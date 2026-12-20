@@ -1,8 +1,8 @@
-use sea_orm::entity::prelude::*;
-pub use super::_entities::o_auth2_sessions::{ActiveModel, Model, Entity};
+pub use super::_entities::o_auth2_sessions::{ActiveModel, Entity, Model};
 use super::users;
+use crate::models::_entities::o_auth2_sessions;
 use async_trait::async_trait;
-use chrono::{Local, Utc};
+use chrono::Utc;
 use loco_oauth2::{
     base_oauth2::basic::BasicTokenResponse, base_oauth2::TokenResponse,
     models::oauth2_sessions::OAuth2SessionsTrait,
@@ -10,7 +10,6 @@ use loco_oauth2::{
 use loco_rs::prelude::*;
 use sea_orm::entity::prelude::*;
 use tracing::{debug, error};
-use crate::models::_entities::o_auth2_sessions;
 
 #[async_trait]
 impl OAuth2SessionsTrait<users::Model> for Model {
@@ -99,7 +98,7 @@ impl ActiveModelBehavior for ActiveModel {
     {
         if !insert && self.updated_at.is_unchanged() {
             let mut this = self;
-            this.updated_at = sea_orm::ActiveValue::Set(chrono::Utc::now().into());
+            this.updated_at = sea_orm::ActiveValue::Set(chrono::Utc::now());
             Ok(this)
         } else {
             Ok(self)

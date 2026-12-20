@@ -1,12 +1,13 @@
-import { CommonModule } from '@angular/common';
-import {Component} from '@angular/core';
+
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import {AuthService} from '../services/auth.service';
 
 @Component({
   selector: 'app-register',
-  imports: [ FormsModule, CommonModule ],
+  imports: [FormsModule],
   templateUrl: './register.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './register.component.scss'
 })
 export class RegisterComponent {

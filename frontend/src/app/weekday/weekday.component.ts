@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Room, Area, WeekResponse, workingDays } from '../models/roomplanner';
 import { FetchService } from '../services/fetch.service';
 import { CommonModule } from '@angular/common';
@@ -11,6 +11,7 @@ import { FormsModule } from '@angular/forms';
   standalone: true,
   imports: [CommonModule, HeaderJoinSelectComponent, OverviewTableComponent, FormsModule],
   templateUrl: './weekday.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './weekday.component.css'
 })
 export class WeekdayComponent {

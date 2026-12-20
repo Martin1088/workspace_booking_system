@@ -1,8 +1,10 @@
-use loco_rs::prelude::*;
-use serde::{Deserialize, Serialize};
-use crate::models::create_admin::{operate_area, operate_room, CreateArea, CreateRoom, DeleteArea, DeleteRoom, UpdateArea, UpdateRoom};
+use crate::models::create_admin::{
+    operate_area, operate_room, CreateArea, DeleteArea, DeleteRoom, UpdateArea, UpdateRoom,
+};
 use crate::models::mrbs_room::MrbsRoomActiveModel;
 use crate::response_type::success::ResponseType;
+use loco_rs::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Deserialize, Serialize, Default)]
 pub struct CreateRoomQuery {
@@ -23,10 +25,7 @@ pub async fn create_room(
     Json(params): Json<CreateRoomQuery>,
 ) -> Result<Response, Response> {
     let db: &DatabaseConnection = &ctx.db;
-    let res = MrbsRoomActiveModel::create_room(
-        db,
-        &params.area_id,
-        &params).await?;
+    MrbsRoomActiveModel::create_room(db, &params.area_id, &params).await?;
     Ok(ResponseType::SuccessfulJoined.into_response())
 }
 
@@ -54,7 +53,7 @@ pub async fn create_area(
     Json(params): Json<CreateAreaQuery>,
 ) -> Result<Response, Response> {
     let db: &DatabaseConnection = &ctx.db;
-    let res = operate_area(db, None, Some(params.area_name),  &CreateArea).await?;
+    let res = operate_area(db, None, Some(params.area_name), &CreateArea).await?;
     Ok(res.into_response())
 }
 pub async fn delete_area(
@@ -74,7 +73,6 @@ pub async fn update_area(
     let res = operate_area(db, Some(area_id), Some(params.area_name), &UpdateArea).await?;
     Ok(res.into_response())
 }
-
 
 pub fn routes() -> Routes {
     Routes::new()

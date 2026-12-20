@@ -1,4 +1,4 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, ChangeDetectionStrategy} from '@angular/core';
 import {navAdmin, navUser} from '../models/roomplanner';
 import {AuthService} from '../services/auth.service';
 import {Router, RouterOutlet} from '@angular/router';
@@ -12,6 +12,7 @@ import {AdminService} from '../services/admin.service';
     RouterOutlet, NavbarComponent
   ],
   templateUrl: './layout.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './layout.component.scss'
 })
 export class LayoutComponent {

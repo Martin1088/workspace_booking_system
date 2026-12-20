@@ -71,7 +71,7 @@ docker run --rm -e MYSQL_PWD=worker mysql:8.0 \
 ```
   docker run --rm -i -e MYSQL_PWD=worker mysql:8.0 \
     mysql -h "$HOST" -u worker --ssl-mode=REQUIRED \
-    < backup.sql
+    < charts/workspace-booking/files/backup.sql
 ```
 
 9. Create container for [Workspace-booking-system](../README.md) 

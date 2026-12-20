@@ -4,4 +4,4 @@ metadata:
   name: mysql-initdb
 data:
   backup.sql: |-
-    {{ .Files.Get "backup.sql" | indent 4 }}
+    {{ .Files.Get "files/backup.sql" | indent 4 }}

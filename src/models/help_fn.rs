@@ -1,6 +1,6 @@
+use crate::response_type::error::ErrorType;
 use chrono::{DateTime, Datelike, FixedOffset, NaiveDate, Utc};
 use loco_rs::prelude::{IntoResponse, Response};
-use crate::response_type::error::ErrorType;
 
 pub struct TimeFunctions;
 impl TimeFunctions {
@@ -50,8 +50,8 @@ impl TimeFunctions {
     }
 
     pub fn rfc3339_to_unixtimestamp(day: &str) -> Result<(i32, i32), Response> {
-        let given_date =
-            DateTime::parse_from_rfc3339(day).map_err(|_e| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
+        let given_date = DateTime::parse_from_rfc3339(day)
+            .map_err(|_e| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
         let start_of_day = given_date.date_naive().and_hms_opt(0, 0, 0).unwrap();
         let end_of_day = given_date.date_naive().and_hms_opt(23, 59, 59).unwrap();
 
@@ -70,8 +70,8 @@ impl TimeFunctions {
         ))
     }
     pub fn get_monday(day: &str) -> Result<DateTime<FixedOffset>, Response> {
-        let given_date =
-            DateTime::parse_from_rfc3339(day).map_err(|_e| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
+        let given_date = DateTime::parse_from_rfc3339(day)
+            .map_err(|_e| ErrorType::GivenTimeIsNotRCF3339.into_response())?;
         let weekday = given_date.weekday();
         let days_to_subtract = weekday.num_days_from_monday();
         let result = given_date - chrono::Duration::days(days_to_subtract.into());

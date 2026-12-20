@@ -140,7 +140,7 @@ cd workingspace_booking_system
 - Create a MySQL database and update connection details in config/development.yaml configuration.
 - Setup database mrbs
 ```
-mysql -u root mrbs < backup.sql
+mysql -u root mrbs < charts/workspace-booking/files/backup.sql
 ```
 - Run migrations (SeaORM).
 

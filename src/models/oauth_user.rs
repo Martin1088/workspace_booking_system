@@ -1,15 +1,14 @@
-use std::collections::HashSet;
-use serde::{Deserialize, Serialize};
-use rand::{thread_rng, Rng};
-use itertools::Itertools;
-use rand::prelude::SliceRandom;
-use loco_oauth2::models::users::OAuth2UserTrait;
-use loco_rs::{auth::jwt, hash, prelude::*};
 use super::o_auth2_sessions;
-use async_trait::async_trait;
-use chrono::offset::Local;
 use crate::models::_entities::users;
 use crate::models::users::Model;
+use async_trait::async_trait;
+use chrono::offset::Local;
+use loco_oauth2::models::users::OAuth2UserTrait;
+use loco_rs::{hash, prelude::*};
+use rand::prelude::SliceRandom;
+use rand::{rng, Rng};
+use serde::{Deserialize, Serialize};
+use std::collections::HashSet;
 
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct OAuth2UserProfile {
@@ -28,7 +27,7 @@ pub struct OAuth2UserProfile {
     pub nickname: Option<String>,
     pub groups: Option<Vec<String>>,
     pub unique_name: Option<String>,
-    pub upn: Option<String>
+    pub upn: Option<String>,
 }
 #[async_trait]
 impl OAuth2UserTrait<OAuth2UserProfile> for Model {
@@ -76,11 +75,13 @@ impl OAuth2UserTrait<OAuth2UserProfile> for Model {
         profile: &OAuth2UserProfile,
     ) -> ModelResult<Self> {
         let txn = db.begin().await?;
-        let email: String = profile.email.clone()
+        let email: String = profile
+            .email
+            .clone()
             .or(profile.preferred_username.clone())
             .or(profile.unique_name.clone())
             .or(profile.upn.clone())
-            .unwrap_or_else(||"unknown@example.com".to_string());
+            .unwrap_or_else(|| "unknown@example.com".to_string());
         let user = match users::Entity::find()
             .filter(users::Column::Email.eq(&email))
             .one(&txn)
@@ -100,26 +101,23 @@ impl OAuth2UserTrait<OAuth2UserProfile> for Model {
                     password: ActiveValue::set(password_hash),
                     pid: ActiveValue::set(Uuid::new_v4().as_bytes().to_vec()),
                     api_key: ActiveValue::set(Uuid::new_v4().to_string()),
-                    is_admin: ActiveValue::set(
-                        match &profile.groups {
-                            Some(groups) => {
-                                let allow = admin_groups_from_env();
-                                let admin_flag = groups.iter().any(|g|
-                                    allow.iter().any(|a| a.eq(g.trim()))
-                                );
-                                Some(if admin_flag { 1 } else { 0 })
-                            },
-                            None => Some(0),
+                    is_admin: ActiveValue::set(match &profile.groups {
+                        Some(groups) => {
+                            let allow = admin_groups_from_env();
+                            let admin_flag =
+                                groups.iter().any(|g| allow.iter().any(|a| a.eq(g.trim())));
+                            Some(if admin_flag { 1 } else { 0 })
                         }
-                    ),
+                        None => Some(0),
+                    }),
                     ..Default::default()
                 }
-                    .insert(&txn)
-                    .await
-                    .map_err(|e| {
-                        tracing::error!("Error while trying to create user: {e}");
-                        ModelError::Any(e.into())
-                    })?
+                .insert(&txn)
+                .await
+                .map_err(|e| {
+                    tracing::error!("Error while trying to create user: {e}");
+                    ModelError::Any(e.into())
+                })?
             }
             // Do nothing if user exists
             Some(user) => user,
@@ -146,21 +144,21 @@ impl OAuth2UserTrait<OAuth2UserProfile> for Model {
 fn generate_password(length: usize) -> String {
     let lowercase = "abcdefghjkmnpqrstuvwxyz"; // excludes similar characters like 'i', 'l'
     let uppercase = "ABCDEFGHJKMNPQRSTUVWXYZ"; // excludes 'I', 'L', 'O'
-    let numbers = "23456789";                 // excludes '0', '1'
+    let numbers = "23456789"; // excludes '0', '1'
     let symbols = "!@#$%^&*()-_=+[]{};:,.<>?";
     let spaces = " ";
 
-    let mut charset = format!("{lowercase}{uppercase}{numbers}{symbols}{spaces}");
-    let mut rng = thread_rng();
+    let charset = format!("{lowercase}{uppercase}{numbers}{symbols}{spaces}");
+    let mut rng = rng();
 
     // Generate password with characters from the full charset
     let mut password: Vec<char> = (0..length)
         .map(|_| {
-            let idx = rng.gen_range(0..charset.len());
+            let idx = rng.random_range(0..charset.len());
             charset.chars().nth(idx).unwrap()
         })
         .collect();
-    
+
     password.shuffle(&mut rng);
     password.iter().collect()
 }

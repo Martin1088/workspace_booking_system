@@ -1,7 +1,7 @@
 use async_trait::async_trait;
 use loco_rs::{
     app::{AppContext, Hooks, Initializer},
-    bgworker::{BackgroundWorker, Queue},
+    bgworker::Queue,
     boot::{create_app, BootResult, StartMode},
     config::Config,
     controller::AppRoutes,
@@ -13,9 +13,9 @@ use loco_rs::{
 use migration::Migrator;
 use std::path::Path;
 
-#[allow(unused_imports)]
-use crate::{controllers, models::_entities::users, tasks, workers::downloader::DownloadWorker};
 use crate::initializers;
+#[allow(unused_imports)]
+use crate::{controllers, models::_entities::users, tasks};
 
 pub struct App;
 #[async_trait]
@@ -46,8 +46,7 @@ impl Hooks for App {
         Ok(vec![
             Box::new(initializers::axum_session::AxumSessionInitializer),
             Box::new(initializers::oauth2::OAuth2StoreInitializer),
-        ]
-        )
+        ])
     }
 
     fn routes(_ctx: &AppContext) -> AppRoutes {
@@ -59,8 +58,7 @@ impl Hooks for App {
             .add_route(controllers::read::routes())
             .add_route(controllers::oauth::routes())
     }
-    async fn connect_workers(ctx: &AppContext, queue: &Queue) -> Result<()> {
-        queue.register(DownloadWorker::build(ctx)).await?;
+    async fn connect_workers(_ctx: &AppContext, _queue: &Queue) -> Result<()> {
         Ok(())
     }
 

@@ -1,13 +1,14 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
-import { CommonModule } from '@angular/common';
+
 
 @Component({
   selector: 'app-overview-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './overview-table.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './overview-table.component.css'
 })
 export class OverviewTableComponent {
