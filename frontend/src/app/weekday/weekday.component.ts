@@ -35,7 +35,7 @@ export class WeekdayComponent {
     this.fetchService.responseMrbs$.subscribe(data => this.responseMrbs = data);
     this.fetchService.weekData$.subscribe(data => this.weekData = data);
 
-    this.select_areas = this.responseMrbs[0].area_name;
+    this.select_areas = this.responseMrbs[0]?.area_name ?? '';
     this.fetchService.getOverviewweek(null);
   }
   onChangeDate(event: Event) {
@@ -50,7 +50,7 @@ export class WeekdayComponent {
   getOverviewweek() {
     this.fetchService.getOverviewweek(this.date);
     if (this.responseMrbs.length > 0) {
-      this.select_areas = this.responseMrbs[0].area_name;
+      this.select_areas = this.responseMrbs[0]?.area_name ?? '';
     }
   }
 }

@@ -6,7 +6,9 @@
     "start": "ng serve",
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "ng test",
+    "build:demo": "ng build --configuration demo --base-href=/workspace_booking_system/",
+    "check:demo": "node tools/demo-network-check.mjs"
   },
   "private": true,
   "dependencies": {

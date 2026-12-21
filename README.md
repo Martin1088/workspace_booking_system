@@ -16,6 +16,8 @@ Additionally, the booking procedure itself was time-consuming and did not allow 
 
 Now it is a modern and fast webservice.
 
+**[Try the live demo](https://martin1088.github.io/workspace_booking_system/)**: the frontend with sample data and no server. Pick a role (user or admin) and click around. Details: [docu/demo.md](docu/demo.md).
+
 ---
 ![preview](docu/assets/Preview.png)
 ---

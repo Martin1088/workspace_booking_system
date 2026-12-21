@@ -7,6 +7,8 @@ import { WeekdayComponent } from './weekday/weekday.component';
 import { OfficeLayoutComponent } from './office-layout/office-layout.component';
 import { AdminCreateComponent } from './admin-create/admin-create.component';
 import {Router, RouterOutlet} from '@angular/router';
+import { DemoBarComponent } from './demo/demo-bar/demo-bar.component';
+import { DEMO_MODE } from './demo/demo-mode';
 import {navAdmin, navUser} from "./models/roomplanner";
 import { AuthService } from './services/auth.service';
 
@@ -14,7 +16,7 @@ import { AuthService } from './services/auth.service';
   selector: 'app-root',
   standalone: true,
   imports: [
-    RouterOutlet, NavbarComponent
+    RouterOutlet, NavbarComponent, DemoBarComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
@@ -22,4 +24,5 @@ import { AuthService } from './services/auth.service';
 })
 export class AppComponent {
   private router = inject(Router);
+  protected readonly demo = inject(DEMO_MODE);
 }

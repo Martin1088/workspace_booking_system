@@ -1,0 +1,16 @@
+<aside class="demo-bar" aria-label="Demo notice">
+  <p class="mb-0">
+    <strong>Demo.</strong>
+    Sample data, no server: bookings stay in this browser tab and a reload starts over.
+  </p>
+  <div class="d-flex align-items-center gap-2 flex-wrap">
+    <label for="demo-role-select" class="mb-0">View as</label>
+    <select id="demo-role-select" class="form-select form-select-sm w-auto" (change)="onRoleChange($event)">
+      <option value="" disabled [selected]="!controls.role()">Pick a role</option>
+      @for (role of roles; track role) {
+        <option [value]="role" [selected]="controls.role() === role">{{ controls.people[role].name }} ({{ role }})</option>
+      }
+    </select>
+    <button type="button" class="btn btn-sm btn-outline-dark" (click)="controls.reset()">Reset demo</button>
+  </div>
+</aside>

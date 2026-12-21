@@ -24,7 +24,18 @@
           </div>
         </form>
         }
-        <a class="btn btn-outline-light" (click)="onOAuthLogin()">Login to your workspace with OAuth</a>
+        @if (demo) {
+          <p>This demo has no sign-in. Pick who you want to be:</p>
+          <div class="d-flex flex-column gap-2">
+            @for (role of demoRoles; track role) {
+              <button type="button" class="btn btn-light" (click)="demo.switchTo(role)">
+                Continue as {{ demo.people[role].name }} ({{ role }})
+              </button>
+            }
+          </div>
+        } @else {
+          <a class="btn btn-outline-light" (click)="onOAuthLogin()">Login to your workspace with OAuth</a>
+        }
       </div>
     </div>
   </div>
