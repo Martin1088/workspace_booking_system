@@ -1,4 +1,6 @@
+<a class="visually-hidden-focusable skip-link" href="#main-content" (click)="skipToMain($event)">Skip to main content</a>
 @if (!hideNavbar()) {
+<header>
   @if (!isAdmin) {
     <app-navbar
       [navItems]="navUser"
@@ -8,10 +10,13 @@
       [navItems]="navAdmin"
     ></app-navbar>
   }
+</header>
 }
-@if (info) {
-  <div class="alert alert-info mt-2" role="alert">
-    {{ info }}
-  </div>
-}
-<router-outlet></router-outlet>
+<main id="main-content" tabindex="-1">
+  @if (info) {
+    <div class="alert alert-info mt-2" role="alert">
+      {{ info }}
+    </div>
+  }
+  <router-outlet></router-outlet>
+</main>

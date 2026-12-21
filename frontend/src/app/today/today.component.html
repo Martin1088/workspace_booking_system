@@ -1,9 +1,11 @@
-<h2 class="text-center my-4">Welcome {{ username }}</h2>
+<h1 class="h2 text-center my-4">Welcome {{ username }}</h1>
 
 @if (!loading) {
   <div>
-    <div class="d-flex flex-row justify-content-center">
+    <div class="d-flex flex-row justify-content-center align-items-center gap-2">
+      <label for="day-date" class="form-label mb-0">Day</label>
       <input
+        id="day-date"
         type="date"
         [valueAsDate]="date"
         [min]="startdate"
@@ -16,7 +18,7 @@
       @for (res of responseMrbs; track res.id) {
         <div class="card mx-auto border-info mb-3">
           <div class="card-body">
-            <h3 class="card-title">{{ res.area_name }}</h3>
+            <h2 class="card-title h3">{{ res.area_name }}</h2>
 
             <div class="bg-info p-3 rounded border border-dark">
               <app-header-join-select
@@ -34,12 +36,12 @@
             </div>
 
             <div class="mt-4 bg-info p-3 rounded border border-dark">
-              <h2>Book a room for {{ res.area_name }} the next week(s) select here:</h2>
+              <h3 class="h4">Book a room for {{ res.area_name }} the next week(s) select here:</h3>
 
-              <label for="allrooms">Room</label>
+              <label [for]="'book-room-' + res.id">Room for repeated booking</label>
               <select
                 class="form-select mb-3"
-                id="allrooms"
+                [id]="'book-room-' + res.id"
                 [(ngModel)]="booking_roomid"
               >
                 @for (room of res.rooms; track room.id) {
@@ -64,11 +66,12 @@
                   </div>
                 }
 
-                <label class="form-label" for="{{ res.area_name }}">
+                <label class="form-label" [for]="'repeat-weeks-' + res.id">
                   Repeating {{ repeat_weeks }} week(s):
                 </label>
 
                 <input
+                  [id]="'repeat-weeks-' + res.id"
                   type="range"
                   class="form-range mb-3"
                   min="1"

@@ -28,6 +28,15 @@ export class LayoutComponent {
     this.isAdmin = this.adminService.getAdminValue();
   }
 
+  /**
+   * With hash routing a plain href="#main-content" would be read as a route, so
+   * the skip link moves focus itself.
+   */
+  skipToMain(event: Event) {
+    event.preventDefault();
+    document.getElementById('main-content')?.focus();
+  }
+
   // List of routes where navbar should be hidden
   private hiddenRoutes = ['/login', '/register'];
 
