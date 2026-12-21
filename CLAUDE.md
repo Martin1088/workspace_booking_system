@@ -155,9 +155,10 @@ The frontend calls endpoints the backend does not route (they work only in the d
 - `frontend.yml` - `ng test`, production build, demo build on PRs and pushes to main/develop.
 - `demo-pages.yml` - builds the demo, runs `check:demo`, deploys to GitHub Pages on pushes to
   `main` touching `frontend/` (one-time: Settings -> Pages -> Source: GitHub Actions).
-- `ghcr-docker.yml` - builds `Dockerfile` only: `:develop` from `develop`, `:main` from `main`
-  (amd64 + arm64), pull requests amd64 only and no push, because arm64 runs under QEMU and
-  takes well over an hour for the Rust dependencies. Don't add `Dockerfile.dev` back to CI.
+- `ghcr-docker.yml` - builds `Dockerfile` only: `:develop` from `develop`, `:main` from `main`;
+  pull requests build without pushing. Don't add `Dockerfile.dev` back to CI.
+- **All image builds are `linux/amd64` only** (here and in `release.yml`): arm64 runs under
+  QEMU on GitHub's runners and takes well over an hour for the Rust dependencies.
 - `release.yml` - on a pushed `v*` tag: checks tag = `Cargo.toml` = chart `appVersion`, runs the
   frontend tests, pushes `vX.Y.Z` and `latest` (not for pre-releases) to GHCR and, if the
   `DOCKERHUB_*` secrets are set, Docker Hub.

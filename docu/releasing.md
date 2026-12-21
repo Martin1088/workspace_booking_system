@@ -77,20 +77,20 @@ Pushing a `v*` tag starts `.github/workflows/release.yml`:
 
 1. checks that the tag, `Cargo.toml` and the chart's `appVersion` agree,
 2. runs the frontend tests (the image build runs none),
-3. builds `Dockerfile` for `linux/amd64` and `linux/arm64` and pushes
+3. builds `Dockerfile` for `linux/amd64` and pushes
    - `ghcr.io/martin1088/workspace-booking-system:vX.Y.Z` and `:latest`
    - `martinjurk/workspace-booking-system:vX.Y.Z` and `:latest` (Docker Hub,
      only when the `DOCKERHUB_USERNAME` / `DOCKERHUB_TOKEN` secrets are set).
 
 A pre-release tag such as `v1.0.0-rc1` does not move `latest`.
 
-The arm64 half runs under QEMU emulation and takes the longest, over an hour
-without a warm cache. It shares its build cache with the `main` builds, so a
-release right after a green `main` is faster.
+All CI images are `linux/amd64` only; arm64 would run under QEMU emulation and
+take well over an hour. The release shares its build cache with the `main`
+builds, so a release right after a green `main` is faster.
 
 Between releases, `.github/workflows/ghcr-docker.yml` publishes the same
 `Dockerfile` as `:develop` (from `develop`) and `:main` (from `main`). Pull
-requests build it for amd64 only and push nothing. `Dockerfile.dev` is for local
+requests build it and push nothing. `Dockerfile.dev` is for local
 debugging (`docker/docker-compose.yaml`) and is not built in CI.
 
 ## Before the first release

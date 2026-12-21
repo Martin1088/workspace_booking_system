@@ -34,8 +34,8 @@ publish. Earlier work predates this file and is only in the git log.
   `latest` now means the newest release rather than the newest commit on `main`.
   `Dockerfile.dev` stays for local debugging and is no longer built in CI.
 - Docker Hub receives only release images; the per-commit `:1.1` tag is gone.
-- Pull requests build the image for amd64 only (about 10 minutes instead of
-  about 1 h 40 min); pushed images are still amd64 and arm64.
+- Images are built for linux/amd64 only (about 10 minutes instead of about
+  1 h 40 min); arm64 images are no longer published.
 
 ### Fixed
 

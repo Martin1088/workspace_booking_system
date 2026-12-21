@@ -3,7 +3,7 @@
 #
 #   1. checks the tag against Cargo.toml and the Helm chart
 #   2. runs the frontend tests (the image build runs none)
-#   3. builds `Dockerfile` for amd64 + arm64 and pushes
+#   3. builds `Dockerfile` for linux/amd64 and pushes
 #        ghcr.io/martin1088/workspace-booking-system:vX.Y.Z (+ :latest)
 #        martinjurk/workspace-booking-system:vX.Y.Z         (+ :latest)
 #
@@ -80,7 +80,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: docker/setup-qemu-action@v3
       - uses: docker/setup-buildx-action@v3
 
       - name: Log in to GHCR
@@ -117,7 +116,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: linux/amd64,linux/arm64
+          platforms: linux/amd64
           push: true
           tags: ${{ steps.tags.outputs.tags }}
           labels: |

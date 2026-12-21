@@ -2,9 +2,11 @@
 # `Dockerfile` (cargo-chef, distroless). Dockerfile.dev is for local debugging
 # only and is never built here.
 #
-#   pull request  -> build linux/amd64, push nothing (proves the image builds)
-#   develop       -> push :develop and :sha-<short>   (amd64 + arm64)
-#   main          -> push :main and :sha-<short>      (amd64 + arm64)
+#   pull request  -> build, push nothing (proves the image builds)
+#   develop       -> push :develop and :sha-<short>
+#   main          -> push :main and :sha-<short>
+#
+# linux/amd64 only: arm64 would run under QEMU and take well over an hour.
 #
 # Release images (:vX.Y.Z, :latest) come from release.yml on a pushed v* tag.
 name: Docker (GHCR)
@@ -33,10 +35,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      # arm64 is emulated by QEMU: about 80 minutes for the Rust dependencies
-      # instead of 7, so only images that get pushed are built for it.
-      - uses: docker/setup-qemu-action@v3
-        if: ${{ github.event_name != 'pull_request' }}
       - uses: docker/setup-buildx-action@v3
 
       - name: Docker metadata
@@ -61,7 +59,7 @@ jobs:
         with:
           context: .
           file: ./Dockerfile
-          platforms: ${{ github.event_name == 'pull_request' && 'linux/amd64' || 'linux/amd64,linux/arm64' }}
+          platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
