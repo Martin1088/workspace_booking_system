@@ -156,6 +156,8 @@ The frontend calls endpoints the backend does not route (they work only in the d
   `main` touching `frontend/` (one-time: Settings -> Pages -> Source: GitHub Actions).
 - `ghcr-docker.yml` - builds `Dockerfile` and `Dockerfile.dev` as a matrix; `Dockerfile` pushes
   `latest` from `main` and `vX.Y.Z` from tags, `Dockerfile.dev` pushes `develop` from `develop`.
+  Pushed images are amd64 + arm64; pull requests build amd64 only, because arm64 runs under
+  QEMU and takes well over an hour for the Rust dependencies.
 - `dockerhub.yaml` - pushes `Dockerfile` to Docker Hub from `main`.
 
 ## Conventions
