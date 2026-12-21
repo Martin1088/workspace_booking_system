@@ -1,4 +1,5 @@
 import { Component, Input } from '@angular/core';
+import { NgIf } from '@angular/common';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import {AdminService} from '../../services/admin.service';
 import {FetchService} from '../../services/fetch.service';
@@ -7,7 +8,7 @@ import {LoadingModalComponent} from '../loading-modal/loading-modal.component';
 @Component({
   selector: 'app-form-room',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, LoadingModalComponent],
+  imports: [NgIf, FormsModule, ReactiveFormsModule, LoadingModalComponent],
   templateUrl: './form-room.component.html',
 })
 

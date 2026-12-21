@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormAreaComponent } from './form-area.component';
+import { testProviders } from '../../../testing/test-providers';
 
 describe('FormAreaComponent', () => {
   let component: FormAreaComponent;
@@ -8,7 +9,8 @@ describe('FormAreaComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormAreaComponent]
+      imports: [FormAreaComponent],
+      providers: testProviders,
     })
     .compileComponents();
     

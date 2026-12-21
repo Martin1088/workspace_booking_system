@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OverviewTableComponent } from './overview-table.component';
+import { testProviders } from '../../../testing/test-providers';
 
 describe('OverviewTableComponent', () => {
   let component: OverviewTableComponent;
@@ -8,7 +9,8 @@ describe('OverviewTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OverviewTableComponent]
+      imports: [OverviewTableComponent],
+      providers: testProviders,
     })
     .compileComponents();
     

@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { OfficeLayoutComponent } from './office-layout.component';
+import { testProviders } from '../../testing/test-providers';
 
 describe('OfficeLayoutComponent', () => {
   let component: OfficeLayoutComponent;
@@ -8,7 +9,8 @@ describe('OfficeLayoutComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [OfficeLayoutComponent]
+      imports: [OfficeLayoutComponent],
+      providers: testProviders,
     })
     .compileComponents();
     

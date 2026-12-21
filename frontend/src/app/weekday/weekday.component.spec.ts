@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { WeekdayComponent } from './weekday.component';
+import { testProviders } from '../../testing/test-providers';
 
 describe('WeekdayComponent', () => {
   let component: WeekdayComponent;
@@ -8,7 +9,8 @@ describe('WeekdayComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [WeekdayComponent]
+      imports: [WeekdayComponent],
+      providers: testProviders,
     })
     .compileComponents();
     
