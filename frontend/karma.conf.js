@@ -1,4 +1,6 @@
-// Karma configuration.
+// Karma configuration for @angular/build:karma. The builder still does the
+// bundling; supplying this file only means restating frameworks, plugins and
+// reporters it would otherwise add.
 //
 // Chromium refuses to start as root unless --no-sandbox is passed, which is the
 // case in containers (devcontainer, cloud sessions). On a desktop or on GitHub's
@@ -11,13 +13,12 @@ const runningAsRoot = typeof process.getuid === 'function' && process.getuid() =
 module.exports = function (config) {
   config.set({
     basePath: '',
-    frameworks: ['jasmine', '@angular-devkit/build-angular'],
+    frameworks: ['jasmine'],
     plugins: [
       require('karma-jasmine'),
       require('karma-chrome-launcher'),
       require('karma-jasmine-html-reporter'),
       require('karma-coverage'),
-      require('@angular-devkit/build-angular/plugins/karma'),
     ],
     reporters: ['progress', 'kjhtml'],
     customLaunchers: {
