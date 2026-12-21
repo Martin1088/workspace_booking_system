@@ -53,8 +53,10 @@ cd docker && docker compose up -d                  # app :5150 + MySQL 8 :3306
 
 Rust backend on **Loco 0.15** (Axum + SeaORM), **MySQL 8**, Angular 22 frontend with Bootstrap 5,
 login through **OAuth2 (Authentik / Entra ID)**. Based on the PHP meeting-room system MRBS, whose
-tables it still uses. The Dockerfile builds the frontend and the backend into one image; the
-backend serves the SPA (`server.middlewares.static` + fallback in `config/*.yaml`). Helm chart in
+tables it still uses. One image holds both: the backend serves the built SPA
+(`server.middlewares.static` + fallback in `config/*.yaml`). `Dockerfile` is the production image
+(cargo-chef layer caching, distroless runtime); `Dockerfile.dev` is the older single-stage build.
+Both install Node for the frontend build - keep it at 22.22+ (Angular 22), currently 24. Helm chart in
 `charts/workspace-booking`, deployment notes in `docu/`.
 
 ### Backend layout (`src/`)
@@ -87,7 +89,9 @@ Friday of the given date's week. Dates travel as RFC 3339 strings.
 - `config/test.yaml` defaults `DATABASE_URL` to a **Postgres** URL while the app and compose
   stack use MySQL - set `DATABASE_URL` explicitly for `cargo test`.
 - `docker/docker-compose.yaml` mounts `./backup.sql` relative to `docker/`, but the file sits at
-  the repo root; copy it or fix the path when you need a seeded database.
+  the repo root; copy it or fix the path when you need a seeded database. Its `build:
+  ../Dockerfile.dev` names a file where Compose expects a directory; use
+  `build: { context: .., dockerfile: Dockerfile.dev }` if `docker compose build` refuses it.
 
 ### Authentication
 
@@ -149,8 +153,9 @@ The frontend calls endpoints the backend does not route (they work only in the d
 - `frontend.yml` - `ng test`, production build, demo build on PRs and pushes to main/develop.
 - `demo-pages.yml` - builds the demo, runs `check:demo`, deploys to GitHub Pages on pushes to
   `main` touching `frontend/` (one-time: Settings -> Pages -> Source: GitHub Actions).
-- `ghcr-docker.yml`, `dockerhub.yaml` - Docker images. Both reference `./Dockerfile`, but the
-  file is named `dockerfile` (lowercase); on Linux runners that path does not resolve.
+- `ghcr-docker.yml` - builds `Dockerfile` and `Dockerfile.dev` as a matrix; `Dockerfile` pushes
+  `latest` from `main` and `vX.Y.Z` from tags, `Dockerfile.dev` pushes `develop` from `develop`.
+- `dockerhub.yaml` - pushes `Dockerfile` to Docker Hub from `main`.
 
 ## Conventions
 
