@@ -1,17 +1,22 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
 
+let nextId = 0;
+
 @Component({
   selector: 'app-header-join-select',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './header-join-select.component.html',
-  styleUrls: ['./header-join-select.component.css']
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrls: ['./header-join-select.component.css'],
 })
 export class HeaderJoinSelectComponent {
+  /** Prefix for this instance's element ids: one is rendered per area card and weekday. */
+  readonly uid = `join-${nextId++}`;
   @Input() res!: Room[];
   @Input() users!: string[];
   @Input() cardDate!: string;
@@ -22,11 +27,11 @@ export class HeaderJoinSelectComponent {
   selectedUser: string | null = null;
   loading = false;
 
-  constructor(private fetchService: FetchService) { }
+  constructor(private fetchService: FetchService) {}
 
   handleCardDate() {
     if (!this.select_room) {
-      alert("Please select a room");
+      alert('Please select a room');
       return;
     }
 
@@ -34,14 +39,15 @@ export class HeaderJoinSelectComponent {
     const finalUser = this.selectedUser ?? this.username;
     this.loading = true;
 
-    this.fetchService.setJoin(
-      this.select_room.id,
-      this.select_room.entry_id,
-      selectedDate,
-      this.weekOrDay,
-      finalUser,
-    )
-      .then(() => this.loading = false)
-      .catch(() => this.loading = false);
+    this.fetchService
+      .setJoin(
+        this.select_room.id,
+        this.select_room.entry_id,
+        selectedDate,
+        this.weekOrDay,
+        finalUser,
+      )
+      .then(() => (this.loading = false))
+      .catch(() => (this.loading = false));
   }
 }

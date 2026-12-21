@@ -5,6 +5,7 @@
                     class="nav-link text-white mx-3"
                     [routerLink]="item.routes"
                     routerLinkActive="active"
+                    ariaCurrentWhenActive="page"
                     [routerLinkActiveOptions]="{ exact: true }"
             >
                 {{ item.label }}

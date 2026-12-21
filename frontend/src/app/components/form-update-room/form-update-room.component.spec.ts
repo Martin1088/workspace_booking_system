@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { FormUpdateRoomComponent } from './form-update-room.component';
+import { testProviders } from '../../../testing/test-providers';
+import { expectNoAxeViolations } from '../../../testing/a11y';
 
 describe('FormUpdateRoomComponent', () => {
   let component: FormUpdateRoomComponent;
@@ -8,7 +10,8 @@ describe('FormUpdateRoomComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [FormUpdateRoomComponent]
+      imports: [FormUpdateRoomComponent],
+      providers: testProviders,
     })
     .compileComponents();
     
@@ -19,5 +22,9 @@ describe('FormUpdateRoomComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('has no axe violations', async () => {
+    await expectNoAxeViolations(fixture);
   });
 });

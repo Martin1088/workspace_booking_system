@@ -1,5 +1,12 @@
 target
-dockerfile
+Dockerfile.dev
+Dockerfile
 .dockerignore
 .git
 .gitignore
+# Host build output: the images install and build the frontend themselves.
+frontend/node_modules
+frontend/dist
+frontend/serve
+frontend/.angular
+docker/.env

@@ -1,15 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FetchService } from '../../services/fetch.service';
-import { CommonModule } from '@angular/common';
+
 import { FormsModule } from '@angular/forms';
-import {AdminService} from '../../services/admin.service';
+import { AdminService } from '../../services/admin.service';
 
 @Component({
   selector: 'app-admin-fn',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [FormsModule],
   templateUrl: './admin-fn.component.html',
-  styleUrl: './admin-fn.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './admin-fn.component.css',
 })
 export class AdminFnComponent {
   firstAvailableEntry: string | null = null;
@@ -22,16 +23,19 @@ export class AdminFnComponent {
   showModalDelete: boolean = false;
   info: string | null = null;
 
-  constructor(private fetchService: FetchService, private adminService: AdminService) { }
+  constructor(
+    private fetchService: FetchService,
+    private adminService: AdminService,
+  ) {}
 
   ngOnInit() {
     this.adminService.getRangeDefaultEntries();
 
-    this.adminService.firstAvailableEntry$.subscribe(date => {
+    this.adminService.firstAvailableEntry$.subscribe((date) => {
       this.firstAvailableEntry = date;
     });
 
-    this.adminService.lastAvailableEntry$.subscribe(date => {
+    this.adminService.lastAvailableEntry$.subscribe((date) => {
       this.lastAvailableEntry = date;
     });
   }
@@ -39,9 +43,11 @@ export class AdminFnComponent {
   setDefaultEntries() {
     this.adminService.setDefaultEntries(this.startEntry, this.endEntry);
   }
-  
+
   deleteEntries() {
-    this.adminService.deleteDefaultEntries(this.deleteStartDate, this.deleteEndDate);
-    
+    this.adminService.deleteDefaultEntries(
+      this.deleteStartDate,
+      this.deleteEndDate,
+    );
   }
 }

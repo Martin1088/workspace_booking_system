@@ -1,0 +1,19 @@
+
+// Shown only while focused (Bootstrap's visually-hidden-focusable): the first
+// Tab stop on every signed-in page.
+.skip-link:focus {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 1080;
+  padding: 0.5rem 1rem;
+  background: var(--bs-body-bg);
+  color: var(--bs-body-color);
+  border: 2px solid var(--bs-primary);
+  border-radius: 0.25rem;
+}
+
+// main receives focus from the skip link only; it is not an interactive control.
+main:focus {
+  outline: none;
+}

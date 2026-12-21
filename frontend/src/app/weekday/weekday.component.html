@@ -1,7 +1,9 @@
-<h3 class="text-center my-4">Week Overview</h3>
+<h1 class="h3 text-center my-4">Week Overview</h1>
 
-<div class="d-flex flex-row justify-content-center">
+<div class="d-flex flex-row justify-content-center align-items-center gap-2">
+  <label for="week-date" class="form-label mb-0">Week of</label>
   <input
+    id="week-date"
     type="date"
     [valueAsDate]="date"
     [min]="startdate"
@@ -13,44 +15,47 @@
 <!-- selecting the Area -->
 <div class="form-group mb-3">
   <label for="allarea" class="form-label">Offices</label>
-  <select class="form-select" [(ngModel)]="select_areas">
-    <option *ngFor="let a of responseMrbs" [value]="a.area_name">
-      {{ a.area_name }}
-    </option>
+  <select id="allarea" class="form-select" [(ngModel)]="select_areas">
+    @for (a of responseMrbs; track a) {
+      <option [value]="a.area_name">
+        {{ a.area_name }}
+      </option>
+    }
   </select>
 </div>
 
 <!-- Weekly Overview -->
 <div class="d-flex flex-row justify-content-center">
-  <div *ngFor="let week of weekData">
-    <div *ngFor="let res of week.areas">
-      <div
-        *ngIf="select_areas === res.area_name"
-        class="card mx-auto border-info mb-3"
-      >
-        <div class="card-body">
-          <h3 class="card-title">
-            {{ week.weekday }} {{ week.date | date: "yyyy-MM-dd" }}
-          </h3>
-
-          <div class="bg-info p-3 rounded border border-dark">
-            <!-- Weekday and joining Method -->
-            <app-header-join-select
-              [res]="res.rooms"
-              [users]="usernames"
-              [cardDate]="week.date"
-              [weekOrDay]="weekOrDay"
-            ></app-header-join-select>
-
-            <app-overview-table
-              [res]="res.rooms"
-              [date]="date.toISOString()"
-              [weekOrDay]="weekOrDay"
-              [loading]="loading"
-            ></app-overview-table>
-          </div>
+  @for (week of weekData; track week) {
+    <div>
+      @for (res of week.areas; track res) {
+        <div>
+          @if (select_areas === res.area_name) {
+            <div class="card mx-auto border-info mb-3">
+              <div class="card-body">
+                <h2 class="card-title h3">
+                  {{ week.weekday }} {{ week.date | date: "yyyy-MM-dd" }}
+                </h2>
+                <div class="bg-info p-3 rounded border border-dark">
+                  <!-- Weekday and joining Method -->
+                  <app-header-join-select
+                    [res]="res.rooms"
+                    [users]="usernames"
+                    [cardDate]="week.date"
+                    [weekOrDay]="weekOrDay"
+                  ></app-header-join-select>
+                  <app-overview-table
+                    [res]="res.rooms"
+                    [date]="date.toISOString()"
+                    [weekOrDay]="weekOrDay"
+                    [loading]="loading"
+                  ></app-overview-table>
+                </div>
+              </div>
+            </div>
+          }
         </div>
-      </div>
+      }
     </div>
-  </div>
+  }
 </div>

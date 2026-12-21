@@ -1,17 +1,18 @@
-import {Component, OnInit} from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {FormsModule} from '@angular/forms';
-import {FetchService} from '../services/fetch.service';
-import {HeaderJoinSelectComponent} from '../components/header-join-select/header-join-select.component';
-import {Area, workingDays} from '../models/roomplanner';
-import {OverviewTableComponent} from '../components/overview-table/overview-table.component';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
+import { FormsModule } from '@angular/forms';
+import { FetchService } from '../services/fetch.service';
+import { HeaderJoinSelectComponent } from '../components/header-join-select/header-join-select.component';
+import { Area, workingDays } from '../models/roomplanner';
+import { OverviewTableComponent } from '../components/overview-table/overview-table.component';
 
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [CommonModule, FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
+  imports: [FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
   templateUrl: './today.component.html',
-  styleUrl: './today.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './today.component.css',
 })
 export class TodayComponent implements OnInit {
   responseMrbs: Area[] = [];
@@ -28,22 +29,25 @@ export class TodayComponent implements OnInit {
   bookingdays: Map<string, number[]> = new Map<string, number[]>();
   repeat_weeks: number = 1;
 
-  constructor(private fetchService: FetchService) {
-  }
+  constructor(private fetchService: FetchService) {}
 
   ngOnInit(): void {
     this.getOverviewday();
-    this.fetchService.getUsers()
-    this.fetchService.info$.subscribe(info => this.info = info || '');
-    this.fetchService.loading$.subscribe(loading => this.loading = loading);
-    this.fetchService.responseMrbs$.subscribe(data => this.responseMrbs = data);
-    this.fetchService.usernames$.subscribe(usernames => this.usernames = usernames);
+    this.fetchService.getUsers();
+    this.fetchService.info$.subscribe((info) => (this.info = info || ''));
+    this.fetchService.loading$.subscribe((loading) => (this.loading = loading));
+    this.fetchService.responseMrbs$.subscribe(
+      (data) => (this.responseMrbs = data),
+    );
+    this.fetchService.usernames$.subscribe(
+      (usernames) => (this.usernames = usernames),
+    );
   }
 
   onChangeDate(event: Event) {
     const input = event.target as HTMLInputElement;
     this.date = input.valueAsDate ?? new Date();
-    console.log("Selected Date:", this.date);
+    console.log('Selected Date:', this.date);
     this.getOverviewday();
   }
 
@@ -60,7 +64,7 @@ export class TodayComponent implements OnInit {
     if (checked) {
       if (!current.includes(dayNum)) next = [...current, dayNum];
     } else {
-      if (current.includes(dayNum)) next = current.filter(d => d !== dayNum);
+      if (current.includes(dayNum)) next = current.filter((d) => d !== dayNum);
     }
     this.bookingdays.set(areaName, next);
   }
@@ -72,6 +76,11 @@ export class TodayComponent implements OnInit {
   async setJoins(areaName: string) {
     const days = this.bookingdays.get(areaName) ?? [];
     if (days.length === 0) return;
-    await this.fetchService.setJoins(this.booking_roomid, days, this.repeat_weeks, this.username);
+    await this.fetchService.setJoins(
+      this.booking_roomid,
+      days,
+      this.repeat_weeks,
+      this.username,
+    );
   }
 }

@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AdminFnComponent } from './admin-fn.component';
+import { testProviders } from '../../../testing/test-providers';
+import { expectNoAxeViolations } from '../../../testing/a11y';
 
 describe('AdminFnComponent', () => {
   let component: AdminFnComponent;
@@ -8,7 +10,8 @@ describe('AdminFnComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminFnComponent]
+      imports: [AdminFnComponent],
+      providers: testProviders,
     })
     .compileComponents();
     
@@ -19,5 +22,9 @@ describe('AdminFnComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('has no axe violations', async () => {
+    await expectNoAxeViolations(fixture);
   });
 });

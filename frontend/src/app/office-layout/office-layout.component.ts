@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Area } from '../models/roomplanner';
 import { FetchService } from '../services/fetch.service';
 
@@ -7,9 +7,9 @@ import { FetchService } from '../services/fetch.service';
   standalone: true,
   imports: [],
   templateUrl: './office-layout.component.html',
-  styleUrl: './office-layout.component.css'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './office-layout.component.css',
 })
-
 export class OfficeLayoutComponent {
   mannheim: string = '/assets/{{ res.area_name.toLowerCase() }}.jpeg';
   heidelberg: string = '/assets/heidelberg.jpeg';
@@ -18,8 +18,9 @@ export class OfficeLayoutComponent {
   constructor(private fetchService: FetchService) {}
 
   ngOnInit(): void {
-    this.fetchService.responseMrbs$.subscribe(data => this.responseMrbs = data);
-    this.mannheim
+    this.fetchService.responseMrbs$.subscribe(
+      (data) => (this.responseMrbs = data),
+    );
+    this.mannheim;
   }
-  
 }

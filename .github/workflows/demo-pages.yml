@@ -1,0 +1,82 @@
+# Publishes the static frontend demo to GitHub Pages:
+# https://martin1088.github.io/workspace_booking_system/
+#
+# The demo is the Angular app with no backend: every /api/* request is answered
+# in the browser from sample data (frontend/src/app/demo/). No Docker image, no
+# Rust build, no database.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Demo (GitHub Pages)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'frontend/**'
+      - '.github/workflows/demo-pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deployment at a time; never cancel one that is already running.
+concurrency:
+  group: demo-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and verify the demo bundle
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint templates for accessibility
+        run: npm run lint:a11y
+
+      - name: Build demo
+        run: npm run build:demo
+
+      # The demo's one promise, checked rather than claimed: clicking through
+      # it as both roles makes no request to /api/ and logs no error. The same
+      # run checks every page with axe-core.
+      - name: Verify the demo (no backend calls, full-page axe)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p serve && ln -sfn "$PWD/dist/demo/browser" serve/workspace_booking_system
+          (cd serve && python3 -m http.server 8099 --bind 127.0.0.1) &
+          npm run check:demo
+
+      # Hash routing makes deep links work; 404.html covers a mistyped path.
+      - name: Add 404 page
+        run: cp dist/demo/browser/index.html dist/demo/browser/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist/demo/browser
+
+  deploy:
+    name: Deploy to Pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
