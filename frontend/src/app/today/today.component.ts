@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { FetchService } from '../services/fetch.service';
@@ -11,6 +11,7 @@ import { OverviewTableComponent } from '../components/overview-table/overview-ta
   standalone: true,
   imports: [FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
   templateUrl: './today.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './today.component.css',
 })
 export class TodayComponent implements OnInit {

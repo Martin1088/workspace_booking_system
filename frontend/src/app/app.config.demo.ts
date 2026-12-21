@@ -1,5 +1,5 @@
 import { ApplicationConfig, EnvironmentInjector, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
-import { HttpBackend, provideHttpClient } from '@angular/common/http';
+import { HttpBackend, provideHttpClient, withXhr } from '@angular/common/http';
 import { Title } from '@angular/platform-browser';
 import { provideRouter, withHashLocation } from '@angular/router';
 
@@ -23,7 +23,7 @@ export const appConfig: ApplicationConfig = {
     // Zone-based change detection, explicit since Angular 21 (the app relies on it).
     provideZoneChangeDetection(),
     provideRouter(routes, withHashLocation()),
-    provideHttpClient(),
+    provideHttpClient(withXhr()),
     { provide: HttpBackend, useClass: DemoBackend },
     { provide: 'API_BASE_URL', useValue: '/api/' },
     { provide: DEMO_MODE, useValue: true },

@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FetchService } from '../../services/fetch.service';
 
 import { FormsModule } from '@angular/forms';
@@ -9,6 +9,7 @@ import { AdminService } from '../../services/admin.service';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './admin-fn.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './admin-fn.component.css',
 })
 export class AdminFnComponent {

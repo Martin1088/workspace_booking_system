@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Room } from '../../models/roomplanner';
@@ -9,6 +9,7 @@ import { FetchService } from '../../services/fetch.service';
   standalone: true,
   imports: [FormsModule],
   templateUrl: './header-join-select.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrls: ['./header-join-select.component.css'],
 })
 export class HeaderJoinSelectComponent {

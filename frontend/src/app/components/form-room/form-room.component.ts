@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   FormBuilder,
@@ -9,12 +9,12 @@ import {
 } from '@angular/forms';
 import { AdminService } from '../../services/admin.service';
 import { FetchService } from '../../services/fetch.service';
-import { LoadingModalComponent } from '../loading-modal/loading-modal.component';
 
 @Component({
   selector: 'app-form-room',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, LoadingModalComponent],
+  imports: [FormsModule, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-room.component.html',
 })
 export class FormRoomComponent {

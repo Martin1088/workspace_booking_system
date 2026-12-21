@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 
 import { DEMO_CONTROLS, DemoControls, DemoRole } from '../demo-mode';
 
@@ -7,6 +7,7 @@ import { DEMO_CONTROLS, DemoControls, DemoRole } from '../demo-mode';
   selector: 'app-demo-bar',
   standalone: true,
   templateUrl: './demo-bar.component.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './demo-bar.component.scss',
 })
 export class DemoBarComponent {

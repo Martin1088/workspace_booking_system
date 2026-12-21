@@ -1,5 +1,5 @@
 import { EnvironmentProviders, Provider } from '@angular/core';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 
@@ -12,7 +12,7 @@ import { provideRouter } from '@angular/router';
  * Requests can then be asserted with `TestBed.inject(HttpTestingController)`.
  */
 export const testProviders: (Provider | EnvironmentProviders)[] = [
-  provideHttpClient(),
+  provideHttpClient(withXhr()),
   provideHttpClientTesting(),
   provideRouter([]),
   { provide: 'API_BASE_URL', useValue: '/api/' },
