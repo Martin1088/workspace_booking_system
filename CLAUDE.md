@@ -98,6 +98,8 @@ Friday of the given date's week. Dates travel as RFC 3339 strings.
   `o_auth2_sessions`.
 - `config/test.yaml` defaults `DATABASE_URL` to a **Postgres** URL while the app and compose
   stack use MySQL - set `DATABASE_URL` explicitly for `cargo test`.
+- A move to PostgreSQL (needed for Loco 1.x) is planned in `docu/postgres-migration.md`;
+  nothing of it is implemented yet.
 - `docker/docker-compose.yaml` builds with the repo root as context and mounts `../backup.sql`
   (paths are relative to `docker/`). The dump only loads into an empty
   `db_data` volume (`docker compose down -v` to start over).
