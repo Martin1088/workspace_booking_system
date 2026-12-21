@@ -1,0 +1,55 @@
+<div class="page-head">
+  <a class="back-link" routerLink="/admin-create"><span aria-hidden="true">‹ </span>Admin</a>
+  <h1>{{ heading }}</h1>
+</div>
+
+<div class="page-body">
+  @if (found) {
+    <form class="form-panel" (ngSubmit)="save()" novalidate>
+      <div class="field">
+        <label for="room-name">Name</label>
+        <input id="room-name" name="name" type="text" autocomplete="off" [(ngModel)]="name"
+               [attr.aria-invalid]="error ? 'true' : null" [attr.aria-describedby]="error ? 'room-name-error' : null" />
+        @if (error) {
+          <p class="error" id="room-name-error">{{ error }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="room-description">Description</label>
+        <textarea id="room-description" name="description" rows="3" [(ngModel)]="description" aria-describedby="room-description-hint"></textarea>
+        <p class="hint" id="room-description-hint">Shown on the room's page, for example "Window side, two monitors".</p>
+      </div>
+      <div class="field">
+        <label for="room-capacity">Desks</label>
+        <input id="room-capacity" name="capacity" type="number" min="1" inputmode="numeric" [(ngModel)]="capacity" />
+      </div>
+      @if (!isNew) {
+        <div class="field">
+          <label for="room-office">Office</label>
+          <select id="room-office" name="office" [(ngModel)]="areaId">
+            @for (a of areas; track a.id) {
+              <option [ngValue]="a.id">{{ a.area_name }}</option>
+            }
+          </select>
+        </div>
+      }
+      <button type="submit" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null">{{ isNew ? 'Add room' : 'Save' }}</button>
+    </form>
+
+    @if (!isNew) {
+      @if (confirming) {
+        <div class="confirm">
+          <p id="confirm-text" tabindex="-1">Delete {{ name }}? Its bookings are deleted too.</p>
+          <div class="actions">
+            <button type="button" class="btn btn-danger-outline" (click)="remove()">Delete {{ name }}</button>
+            <button type="button" class="btn btn-secondary-outline" (click)="cancelDelete()">Keep it</button>
+          </div>
+        </div>
+      } @else {
+        <button type="button" id="delete-room" class="btn btn-danger-outline" (click)="askDelete()">Delete room</button>
+      }
+    }
+  } @else {
+    <p class="empty">This room does not exist (any more). <a routerLink="/admin-create">Back to Admin</a>.</p>
+  }
+</div>

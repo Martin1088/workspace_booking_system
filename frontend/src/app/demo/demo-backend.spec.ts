@@ -108,6 +108,17 @@ describe('DemoBackend', () => {
     );
   });
 
+  it('stores an uploaded floor plan until the next reset', async () => {
+    const plans = () => firstValueFrom(http.get<{ result: { area_id: number; description: string }[] }>('/api/read/floorplans'));
+    expect((await plans()).result.map(p => p.area_id)).toEqual([1, 2]);
+
+    await firstValueFrom(http.post('/api/admin/floorplan/2', { image: 'data:image/png;base64,AA==', description: 'Two rooms.' }));
+    expect((await plans()).result.find(p => p.area_id === 2)?.description).toBe('Two rooms.');
+
+    db.reset();
+    expect((await plans()).result.find(p => p.area_id === 2)?.description).not.toBe('Two rooms.');
+  });
+
   it('reset brings back the seed data', () => {
     db.createArea('Berlin');
     db.reset();

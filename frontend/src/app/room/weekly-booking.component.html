@@ -1,0 +1,40 @@
+<div class="page-head">
+  <a class="back-link" [routerLink]="['/room', roomId]"><span aria-hidden="true">‹ </span>{{ ctx?.room?.room_name ?? 'Room' }}</a>
+  <h1>Book every week</h1>
+  @if (ctx) {
+    <p class="sub">{{ ctx.room.room_name }}, {{ ctx.area.area_name }}</p>
+  }
+</div>
+
+<div class="page-body">
+  <form class="form-panel" (ngSubmit)="submit()" novalidate>
+    <fieldset [attr.aria-describedby]="error ? 'days-error' : null">
+      <legend>Days</legend>
+      @for (d of days; track d.num) {
+        <div class="check">
+          <input type="checkbox" [id]="'day-' + d.num" [name]="'day-' + d.num" [(ngModel)]="chosen[d.num]" />
+          <label [for]="'day-' + d.num">{{ d.name }}</label>
+        </div>
+      }
+      @if (error) {
+        <p class="error" id="days-error" role="alert">{{ error }}</p>
+      }
+    </fieldset>
+
+    <div class="field">
+      <label for="weeks">For how many weeks</label>
+      <select id="weeks" name="weeks" [(ngModel)]="weeks">
+        @for (n of weekOptions; track n) {
+          <option [ngValue]="n">{{ n === 1 ? '1 week' : n + ' weeks' }}</option>
+        }
+      </select>
+      <p class="hint">Starts next week.</p>
+    </div>
+
+    <p class="summary" aria-live="polite">{{ summary }}</p>
+
+    <button type="submit" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null">
+      Book {{ dates.length === 0 ? 'the days' : dates.length === 1 ? '1 day' : dates.length + ' days' }}
+    </button>
+  </form>
+</div>

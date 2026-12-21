@@ -1,0 +1,38 @@
+<div class="page-head">
+  <h1>Offices</h1>
+</div>
+
+<div class="page-body">
+  @for (area of areas; track area.id) {
+    <section class="office" [attr.aria-labelledby]="'plan-' + area.id">
+      <h2 [id]="'plan-' + area.id">{{ area.area_name }}</h2>
+      @if (loaded) {
+        @if (missing.has(area.id)) {
+          <p class="empty">No floor plan yet.</p>
+        } @else {
+          <figure class="floor-plan">
+            <img [src]="image(area)" [alt]="alt(area)" (error)="missing.add(area.id)" />
+            <figcaption>Pinch or zoom to enlarge.</figcaption>
+          </figure>
+        }
+      }
+      <h3 class="section-title" [id]="'rooms-' + area.id">Rooms in {{ area.area_name }}</h3>
+      @if (area.rooms.length) {
+        <ul class="panel" role="list" [attr.aria-labelledby]="'rooms-' + area.id">
+          @for (room of area.rooms; track room.id) {
+            <li>
+              <span><strong>{{ room.room_name }}</strong>@if (room.description) {: {{ room.description }}}</span>
+              <span class="nowrap">{{ room.capacity }} desks</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">No rooms yet.</p>
+      }
+    </section>
+  } @empty {
+    @if (loaded) {
+      <p class="empty">There are no offices yet.</p>
+    }
+  }
+</div>

@@ -1,7 +1,8 @@
 import { ApplicationConfig, provideZoneChangeDetection } from '@angular/core';
 import { provideHttpClient, withXhr } from '@angular/common/http';
-import { provideRouter } from '@angular/router';
+import { TitleStrategy, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
+import { AppTitleStrategy } from './shared/page-title';
 import { API_BASE_URL } from './api-base-url.token';
 
 export const appConfig: ApplicationConfig = {
@@ -11,5 +12,6 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideHttpClient(withXhr()),
     { provide: 'API_BASE_URL', useValue: '/api/' },
+    { provide: TitleStrategy, useExisting: AppTitleStrategy },
   ],
 };

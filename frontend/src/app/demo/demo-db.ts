@@ -1,6 +1,6 @@
 import { Injectable, signal } from '@angular/core';
 
-import { Area, Participant } from '../models/roomplanner';
+import { Area, FloorPlan, Participant } from '../models/roomplanner';
 import { DemoRole } from './demo-mode';
 
 /** The people behind the two roles. Usernames look like the OAuth e-mail the real backend stores. */
@@ -24,17 +24,23 @@ interface SeedArea { id: number; area_name: string; rooms: SeedRoom[] }
 const SEED_AREAS: SeedArea[] = [
   {
     id: 1, area_name: 'Mannheim', rooms: [
-      { id: 1, room_name: 'Room 1.01', description: 'Quiet room, 2 desks with docking stations', capacity: 2 },
-      { id: 2, room_name: 'Room 1.02', description: 'Open space, 6 desks', capacity: 6 },
-      { id: 3, room_name: 'Room 1.03', description: 'Team room with whiteboard, 4 desks', capacity: 4 },
+      { id: 1, room_name: 'Room 1.01', description: 'Quiet room with docking stations', capacity: 2 },
+      { id: 2, room_name: 'Room 1.02', description: 'Open space', capacity: 6 },
+      { id: 3, room_name: 'Room 1.03', description: 'Team room with whiteboard', capacity: 4 },
     ],
   },
   {
     id: 2, area_name: 'Heidelberg', rooms: [
-      { id: 4, room_name: 'Room A', description: 'Window side, 3 desks', capacity: 3 },
-      { id: 5, room_name: 'Room B', description: 'Height-adjustable desks, 4 desks', capacity: 4 },
+      { id: 4, room_name: 'Room A', description: 'Window side', capacity: 3 },
+      { id: 5, room_name: 'Room B', description: 'Height-adjustable desks', capacity: 4 },
     ],
   },
+];
+
+/** The sample plans in demo-assets/, with the sentence an admin would write for them. */
+const SEED_PLANS: FloorPlan[] = [
+  { area_id: 1, image: 'assets/mannheim.jpeg', description: 'Three rooms side by side, from left to right: Room 1.01 with 2 desks, Room 1.02 with 6 desks and Room 1.03 with 4 desks.' },
+  { area_id: 2, image: 'assets/heidelberg.jpeg', description: 'Two rooms side by side: Room A on the left with 3 desks, Room B on the right with 4 desks.' },
 ];
 
 /** One bookable day of one room, as `mrbs_entry` plus its participants. */
@@ -63,8 +69,8 @@ export class DemoDb {
   /** Key `${roomId}|${YYYY-MM-DD}`. */
   private entries = new Map<string, Entry>();
   private nextId = 1;
-  private rangeStart = '';
-  private rangeEnd = '';
+  /** Uploaded floor plans by area id; images stay data URLs in memory. */
+  private plans = new Map<number, FloorPlan>();
 
   constructor() {
     this.reset();
@@ -74,6 +80,7 @@ export class DemoDb {
     this.areas = structuredClone(SEED_AREAS);
     this.entries.clear();
     this.nextId = 1;
+    this.plans = new Map(SEED_PLANS.map(p => [p.area_id, { ...p }]));
     this.seedBookings();
   }
 
@@ -195,17 +202,14 @@ export class DemoDb {
     return false;
   }
 
-  range(): { start: string; end: string } {
-    return { start: this.rangeStart, end: this.rangeEnd };
+  floorPlans(): FloorPlan[] {
+    return [...this.plans.values()].filter(p => this.areas.some(a => a.id === p.area_id));
   }
 
-  setRange(start: string, end: string): void {
-    this.rangeStart = start;
-    this.rangeEnd = end;
-  }
-
-  clearRange(): void {
-    this.setRange('', '');
+  saveFloorPlan(areaId: number, image: string, description: string): boolean {
+    if (!this.areas.some(a => a.id === areaId)) return false;
+    this.plans.set(areaId, { area_id: areaId, image, description });
+    return true;
   }
 
   private findRoom(roomId: number): SeedRoom | undefined {
@@ -240,9 +244,5 @@ export class DemoDb {
       });
     }
     this.join(1, dayKey(today.toISOString()), DEMO_PEOPLE.admin.username);
-    const start = new Date(monday);
-    const end = new Date(monday);
-    end.setMonth(end.getMonth() + 6);
-    this.setRange(start.toISOString(), end.toISOString());
   }
 }

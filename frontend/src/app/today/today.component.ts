@@ -1,86 +1,127 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy, inject } from '@angular/core';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
-import { FormsModule } from '@angular/forms';
+import { Area, Room } from '../models/roomplanner';
+import { AnnouncerService } from '../services/announcer.service';
 import { FetchService } from '../services/fetch.service';
-import { HeaderJoinSelectComponent } from '../components/header-join-select/header-join-select.component';
-import { Area, workingDays } from '../models/roomplanner';
-import { OverviewTableComponent } from '../components/overview-table/overview-table.component';
+import { addDays, dateKey, fromKey, isSameDay, longDay } from '../shared/dates';
+import { AppTitleStrategy } from '../shared/page-title';
+import { currentUser, displayName } from '../shared/people';
 
+/**
+ * The booking page: every office, every room as a heading, one line of text
+ * (free desks, who is in) and one Join or Leave button. The day comes from
+ * `?date=YYYY-MM-DD`, so the week view can link to any day.
+ */
 @Component({
   selector: 'app-today',
   standalone: true,
-  imports: [FormsModule, HeaderJoinSelectComponent, OverviewTableComponent],
+  imports: [RouterLink],
   templateUrl: './today.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
-  styleUrl: './today.component.css',
 })
-export class TodayComponent implements OnInit {
-  responseMrbs: Area[] = [];
-  username: string | null = localStorage.getItem('user');
-  usernames: string[] = [];
-  loading: boolean = false;
-  info: string = '';
-  workingDays: any = workingDays;
-  date: Date = new Date();
-  startdate: string = '2023-01-01';
-  enddate: string = '2040-01-01';
-  weekOrDay: boolean = false;
-  booking_roomid: number = 0;
-  bookingdays: Map<string, number[]> = new Map<string, number[]>();
-  repeat_weeks: number = 1;
+export class TodayComponent implements OnInit, OnDestroy {
+  private readonly fetchService = inject(FetchService);
+  private readonly announcer = inject(AnnouncerService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly titles = inject(AppTitleStrategy);
+  private readonly subs = new Subscription();
 
-  constructor(private fetchService: FetchService) {}
+  areas: Area[] = [];
+  loading = false;
+  loaded = false;
+  /** Room whose button was pressed last; its request is still running. */
+  busyRoom: number | null = null;
+  date = fromKey(null);
+  readonly me = currentUser();
+
+  protected readonly displayName = displayName;
+
+  get key(): string {
+    return dateKey(this.date);
+  }
+
+  get isToday(): boolean {
+    return isSameDay(this.date, new Date());
+  }
+
+  get heading(): string {
+    return this.isToday ? `Today, ${longDay(this.date)}` : longDay(this.date);
+  }
+
+  /** The room the signed-in user sits in on this day, if any. */
+  get myRoom(): { area: Area; room: Room } | null {
+    for (const area of this.areas) {
+      for (const room of area.rooms) if (this.isMine(room)) return { area, room };
+    }
+    return null;
+  }
 
   ngOnInit(): void {
-    this.getOverviewday();
-    this.fetchService.getUsers();
-    this.fetchService.info$.subscribe((info) => (this.info = info || ''));
-    this.fetchService.loading$.subscribe((loading) => (this.loading = loading));
-    this.fetchService.responseMrbs$.subscribe(
-      (data) => (this.responseMrbs = data),
-    );
-    this.fetchService.usernames$.subscribe(
-      (usernames) => (this.usernames = usernames),
-    );
+    this.subs.add(this.fetchService.loading$.subscribe(loading => (this.loading = loading)));
+    this.subs.add(this.fetchService.responseMrbs$.subscribe(areas => (this.areas = areas)));
+    this.subs.add(this.route.queryParamMap.subscribe(params => {
+      this.date = fromKey(params.get('date'));
+      this.titles.set(this.heading);
+      void this.load();
+    }));
   }
 
-  onChangeDate(event: Event) {
-    const input = event.target as HTMLInputElement;
-    this.date = input.valueAsDate ?? new Date();
-    console.log('Selected Date:', this.date);
-    this.getOverviewday();
+  ngOnDestroy(): void {
+    this.subs.unsubscribe();
   }
 
-  hasDay(area: string, day: number): boolean {
-    console.log('bookingdays', Array.from(this.bookingdays.entries()));
-    return this.bookingdays.get(area)?.includes(day) ?? false;
-  }
-
-  updateBookingDays(areaName: string, dayNum: number, event: Event) {
-    const checked = (event.target as HTMLInputElement).checked;
-    const current = this.bookingdays.get(areaName) ?? [];
-    let next = current;
-
-    if (checked) {
-      if (!current.includes(dayNum)) next = [...current, dayNum];
-    } else {
-      if (current.includes(dayNum)) next = current.filter((d) => d !== dayNum);
-    }
-    this.bookingdays.set(areaName, next);
-  }
-
-  async getOverviewday() {
+  private async load(): Promise<void> {
     await this.fetchService.getOverviewday(this.date);
+    this.loaded = true;
   }
 
-  async setJoins(areaName: string) {
-    const days = this.bookingdays.get(areaName) ?? [];
-    if (days.length === 0) return;
-    await this.fetchService.setJoins(
-      this.booking_roomid,
-      days,
-      this.repeat_weeks,
-      this.username,
-    );
+  isMine(room: Room): boolean {
+    return !!this.me && room.participants.some(p => p.username === this.me);
+  }
+
+  free(room: Room): number {
+    return Math.max(0, room.capacity - room.participants.length);
+  }
+
+  /** Everyone but the signed-in user, as short names. */
+  others(room: Room): string[] {
+    return room.participants.filter(p => p.username !== this.me).map(p => displayName(p.username));
+  }
+
+  /** Previous/next day: the URL changes, focus stays on the button, the new day is announced. */
+  shift(days: number): void {
+    this.goTo(addDays(this.date, days));
+  }
+
+  pick(event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    if (value) this.goTo(fromKey(value));
+  }
+
+  private goTo(date: Date): void {
+    void this.router.navigate([], { queryParams: { date: dateKey(date) } }).then(() =>
+      this.announcer.announce(`Showing ${isSameDay(date, new Date()) ? 'today, ' : ''}${longDay(date)}.`));
+  }
+
+  async toggle(area: Area, room: Room): Promise<void> {
+    if (this.busyRoom !== null) return;
+    this.busyRoom = room.id;
+    const where = `${room.room_name} in ${area.area_name}`;
+    const day = longDay(this.date);
+    try {
+      const mine = room.participants.find(p => p.username === this.me);
+      if (mine) {
+        if (await this.fetchService.deleteJoin(mine.id, this.date, false)) {
+          this.announcer.announce(`You left ${where} for ${day}.`);
+        }
+      } else if (await this.fetchService.setJoin(room.id, room.entry_id, this.date, false, null)) {
+        this.announcer.announce(`You joined ${where} for ${day}.`);
+      }
+    } finally {
+      this.busyRoom = null;
+    }
   }
 }

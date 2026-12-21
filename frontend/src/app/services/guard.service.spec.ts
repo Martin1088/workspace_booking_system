@@ -11,7 +11,7 @@ describe('GuardService', () => {
   let guard: GuardService;
   let http: HttpTestingController;
 
-  const route = (adminOnly = false) => ({ data: { adminOnly } }) as unknown as ActivatedRouteSnapshot;
+  const route = () => ({ data: {} }) as unknown as ActivatedRouteSnapshot;
   const state = { url: '/today' } as RouterStateSnapshot;
   const run = (r: ActivatedRouteSnapshot) =>
     firstValueFrom(guard.canActivate(r, state) as Observable<boolean | UrlTree>);
@@ -45,15 +45,8 @@ describe('GuardService', () => {
     expect((await result as UrlTree).toString()).toBe('/login?returnUrl=%2Ftoday');
   });
 
-  it('keeps a non-admin out of admin-only routes', async () => {
-    const result = run(route(true));
-    http.expectOne('/api/oauth2/protected').flush({ token: 't', name: 'alex', is_admin: false });
-
-    expect((await result as UrlTree).toString()).toBe('/today');
-  });
-
-  it('lets an admin into admin-only routes', async () => {
-    const result = run(route(true));
+  it('records the admin flag for the admin guard', async () => {
+    const result = run(route());
     http.expectOne('/api/oauth2/protected').flush({ token: 't', name: 'sam', is_admin: true });
 
     expect(await result).toBeTrue();

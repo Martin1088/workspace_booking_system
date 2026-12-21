@@ -1,0 +1,32 @@
+<div class="page-head">
+  <a class="back-link" routerLink="/admin-create"><span aria-hidden="true">‹ </span>Admin</a>
+  <h1>{{ heading }}</h1>
+</div>
+
+<div class="page-body">
+  <form class="form-panel" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="office-name">Name</label>
+      <input id="office-name" name="name" type="text" autocomplete="off" [(ngModel)]="name"
+             [attr.aria-invalid]="error ? 'true' : null" [attr.aria-describedby]="error ? 'office-name-error' : null" />
+      @if (error) {
+        <p class="error" id="office-name-error">{{ error }}</p>
+      }
+    </div>
+    <button type="submit" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null">{{ isNew ? 'Add office' : 'Save' }}</button>
+  </form>
+
+  @if (!isNew && area) {
+    @if (confirming) {
+      <div class="confirm">
+        <p id="confirm-text" tabindex="-1">Delete {{ area.area_name }} with its {{ area.rooms.length }} rooms and their bookings?</p>
+        <div class="actions">
+          <button type="button" class="btn btn-danger-outline" (click)="remove()">Delete {{ area.area_name }}</button>
+          <button type="button" class="btn btn-secondary-outline" (click)="cancelDelete()">Keep it</button>
+        </div>
+      </div>
+    } @else {
+      <button type="button" id="delete-office" class="btn btn-danger-outline" (click)="askDelete()">Delete office</button>
+    }
+  }
+</div>

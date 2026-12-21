@@ -28,11 +28,6 @@ export class GuardService implements CanActivate {
           return this.router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
         }
 
-        const adminOnly = route.data?.['adminOnly'] === true;
-        if (adminOnly && !isAdmin) {
-          return this.router.createUrlTree(['/today']);
-        }
-
         return true;
       }),
       catchError(() => of(this.router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } })))

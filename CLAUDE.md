@@ -117,16 +117,35 @@ Friday of the given date's week. Dates travel as RFC 3339 strings.
 
 ### Frontend (`frontend/src/app/`)
 
-- Standalone components, Bootstrap styling, `@if`/`@for` control flow. Every component carries
+- Standalone components, `@if`/`@for` control flow. Phone first and screen-reader first: the
+  look lives in `src/styles.scss` (design tokens, shared classes such as `.page-head`, `.room-list`,
+  `.panel`, `.form-panel`); Bootstrap stays only for reboot and utilities (`.visually-hidden`).
+  Fonts as in accessible-job-manager: system UI font for text, a Georgia serif stack for
+  headings, nothing downloaded. Every component carries
   `ChangeDetectionStrategy.Eager` (added by the Angular 22 migration to keep zone-based behaviour).
 - All HTTP goes through three services: `FetchService` (read/update/delete, holds the
   `BehaviorSubject` state the pages subscribe to), `AdminService`, `AuthService`. They inject the
   base URL as the **string token `'API_BASE_URL'`** (`/api/`), not the unused `API_BASE_URL`
   `InjectionToken` in `api-base-url.token.ts`.
-- Routes (`app.routes.ts`): `LayoutComponent` shell behind `GuardService` with `today`, `weekday`,
-  `office-layout`, `admin-create` (`data: { adminOnly: true }`); `login` and `register` outside.
-- Office floor plans are loaded from `assets/<area name lowercased>.jpeg` (relative, so a base
-  href works); production supplies them at deploy time.
+- Routes (`app.routes.ts`): `LayoutComponent` shell (tab bar at the bottom on phones, at the top
+  from 48rem) behind `GuardService` with `today?date=`, `weekday?date=&office=`, `office-layout`,
+  `room/:id?date=` (description, who is in, Join), `room/:id/someone-else`, `room/:id/weekly`, and
+  the admin pages `admin-create`, `admin/room/:id`, `admin/office/new`, `admin/office/:id`,
+  `admin/office/:areaId/new-room`, `admin/office/:id/floor-plan` behind the functional
+  `adminGuard`. `login` and `register` outside. Pages instead of pop-ups throughout.
+- Days travel in URLs as `YYYY-MM-DD` (`shared/dates.ts`) and become local noon before
+  `toISOString()`, so no time zone moves a booking to the neighbouring day.
+- **Announcements**: a success the user caused ("You joined Room 1.02 ...") goes through
+  `AnnouncerService.announce`, which the layout renders as a toast inside a `role="status"`
+  region; failures go to `FetchService.setInfo`, rendered as `role="alert"`. The mutating service
+  calls resolve to `true`/`false`, so pages announce only what the server accepted.
+- **Focus and titles**: after a navigation to another path the layout moves focus to the page's
+  `h1` (query-only changes, such as the next day, keep focus on the button). `AppTitleStrategy`
+  sets the document title from the route's `title`; routes without one (a day, a room) call
+  `AppTitleStrategy.set` once their data is there.
+- Floor plans: an uploaded picture plus a one-sentence description used as its alt text
+  (`GET read/floorplans`, `POST admin/floorplan/{id}`); without an upload the offices page falls
+  back to `assets/<area name lowercased>.jpeg` (relative, so a base href works).
 
 ### Demo build
 
@@ -145,15 +164,18 @@ trivial mutations; it does not copy validation or permission logic from the back
 
 The frontend calls endpoints the backend does not route (they work only in the demo):
 `POST /api/admin/updatearea/{id}`, `POST /api/admin/updateroom` (the backend has
-`/updateroom/{id}`), `GET /api/admin/rangedefaultentries`, `POST /api/admin/setdefaultentries`,
-`DELETE /api/admin/deletedefaultentries`. Fix both sides together when touching these.
+`/updateroom/{id}`), `GET /api/read/floorplans` and `POST /api/admin/floorplan/{id}` (body
+`{image, description}`, the image as a data URL; until the backend has them, the offices page shows
+the deploy-time pictures). Fix both sides together when touching these.
 
 ## Testing
 
 - **Frontend specs** use `src/testing/test-providers.ts` (`testProviders`): HttpClient on
   `HttpTestingController`, a router and `'API_BASE_URL'`. Use it in every new spec, and assert
   requests with `HttpTestingController` instead of letting them fail. `GuardService`,
-  `FetchService` and `DemoBackend` have behaviour tests; the component specs are smoke tests.
+  `FetchService`, `DemoBackend`, `shared/dates.ts` and the booking pages have behaviour tests
+  (data from `src/testing/sample-areas.ts`, flushed through `HttpTestingController`; `settle()`
+  lets the awaited service calls finish). Pages with route params use `RouterTestingHarness`.
 - **Backend tests** (`tests/`) are Loco's generated auth/model tests with `insta` snapshots
   (`tests/**/snapshots/`). Review snapshot changes with `cargo insta review`.
 
@@ -172,28 +194,35 @@ Three automated layers, each catching what the one below cannot:
   as both roles, complete and filled with the seed bookings, WCAG 2.1 A/AA plus axe's
   best-practice rules (one `main`, one `h1`, everything inside landmarks). It also checks that
   the skip link is the first Tab stop after the demo bar and moves focus to `#main-content`.
+  Runs at phone size (390 px) plus a wide pass, and walks the flows: Join and Leave (the
+  announcement, focus staying on the button), a weekly booking with its error, a floor-plan
+  upload whose description must come back as the picture's alt text.
 
 Automated rules catch roughly a third of real barriers; keyboard and screen-reader passes are
 still manual. Rules for templates:
 
-- **Landmarks** - `LayoutComponent` holds the skip link, `<header>` (navbar) and
+- **Landmarks** - `LayoutComponent` holds the skip link, `<header>` (tab bar) and
   `<main id="main-content" tabindex="-1">`; pages outside the layout (`login`, `register`) wrap
   themselves in `<main>`. The skip link focuses `#main-content` itself, because with hash
   routing a plain `href="#main-content"` would be read as a route.
 - **Headings** - exactly one `<h1>` per page (the page title), cards `<h2>`, sub-sections `<h3>`.
   Keep Bootstrap's look with a class (`<h1 class="h2">`) instead of picking the level by size.
 - **Labels** - every input and select has a `<label for>`; ids must be unique on the page.
-  Components rendered once per card or day (`HeaderJoinSelectComponent`) build ids from a
-  per-instance `uid`; repeated blocks use the record id (`'book-room-' + res.id`).
+  Repeated blocks build ids from the record id (`'office-' + area.id`). Errors are linked with
+  `aria-describedby` and `aria-invalid`, and the submit handler moves focus to the first bad field.
 - **Buttons** - actions are `<button type="button">`, never a clickable `<a>` without `href`.
-  Repeated buttons ("Delete") carry a `visually-hidden` suffix naming their target, and the
-  visible text stays the start of the name (WCAG 2.5.3). A button that shows only a spinner while
-  loading keeps a `visually-hidden` text, so it never has an empty name.
+  Repeated buttons ("Join", "Leave", "Remove") carry a `visually-hidden` suffix naming their
+  target, and the visible text stays the start of the name (WCAG 2.5.3). A button that shows only a spinner while
+  loading keeps a `visually-hidden` text, so it never has an empty name. A busy button gets
+  `aria-disabled="true"`, not `disabled`, so it keeps focus; one that turns from Join into Leave
+  stays the same element (`@for` tracked by id), so focus stays on it.
+- **Confirmations** - deleting asks on the page (`.confirm`), never `window.confirm`: the demo
+  check fails on any dialog.
 - **Tables** - `<th scope="col">`, a `visually-hidden` `<caption>` where the context is not obvious.
-- **Meaning not by symbol alone** - the "fully booked" emoji is `aria-hidden` with
-  `visually-hidden` text next to it.
-- **Contrast** - no light text (`btn-outline-light`, `text-white`) on `bg-info` panels; use
-  `btn-dark` / `btn-outline-dark` there.
+- **Meaning not by colour alone** - a full room says "Full." in its status text; the visual
+  "Full" label where the button would be is `aria-hidden`.
+- **Images** - a floor plan's alt text is the admin's description; the upload form requires it.
+- **Contrast** - use the tokens in `styles.scss` (contrast noted there); no new hardcoded greys.
 - **Active nav link** - `ariaCurrentWhenActive="page"` next to `routerLinkActive`.
 
 ## CI (`.github/workflows/`)

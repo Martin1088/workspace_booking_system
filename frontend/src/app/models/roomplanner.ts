@@ -1,10 +1,3 @@
-export const workingDays = [
-  { name: "Mon", num: 1 },
-  { name: "Tue", num: 2 },
-  { name: "Wed", num: 3 },
-  { name: "Thu", num: 4 },
-  { name: "Fri", num: 5 },
-]
 export interface Participant {
   id: number;
   username: string;
@@ -48,22 +41,6 @@ export interface ApiWeekResponse {
   result: WeekData[];
 }
 
-export const navAdmin = [
-  { label: 'Today', routes: '/today' },
-  { label: 'Weekday', routes: '/weekday' },
-  { label: 'Office Layout', routes: '/office-layout' },
-  { label: 'Admin Create', routes: '/admin-create' },
-];
-export const navUser = [
-  { label: 'Today', routes: '/today' },
-  { label: 'Weekday', routes: '/weekday' },
-  { label: 'Office Layout', routes: '/office-layout' },
-];
-
-export type RangeOfDefaultEntries = {
-  start: string,
-  end: string
-}
 
 export  interface LoginResponse {
   token: string,
@@ -75,4 +52,11 @@ export  interface LoginResponse {
 
 export interface ResponseMsg {
   message: string;
+}
+
+/** An uploaded floor plan: the image as a data URL and the sentence read out in its place. */
+export interface FloorPlan {
+  area_id: number;
+  image: string;
+  description: string;
 }

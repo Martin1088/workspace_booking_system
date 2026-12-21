@@ -2,7 +2,8 @@ import { TestBed } from '@angular/core/testing';
 import { HttpTestingController } from '@angular/common/http/testing';
 import { firstValueFrom } from 'rxjs';
 
-import { FetchService } from './fetch.service';
+import { FetchService, describeError } from './fetch.service';
+import { HttpErrorResponse } from '@angular/common/http';
 import { testProviders } from '../../testing/test-providers';
 
 describe('FetchService', () => {
@@ -42,5 +43,28 @@ describe('FetchService', () => {
     await new Promise(r => setTimeout(r));
     http.expectOne('/api/read/overviewday').flush({ result: [] });
     await done;
+  });
+
+  it('reads a failure as the backend message, else a fallback', () => {
+    expect(describeError(new HttpErrorResponse({ error: { message: 'Room is full' } }), 'x')).toBe('Room is full');
+    expect(describeError(new HttpErrorResponse({ error: 'Not allowed' }), 'x')).toBe('Not allowed');
+    expect(describeError(new Error('boom'), 'Fallback')).toBe('Fallback');
+  });
+
+  it('treats a missing floor plan route as no plans', async () => {
+    const done = service.getFloorPlans();
+    http.expectOne('/api/read/floorplans').flush('', { status: 404, statusText: 'Not Found' });
+    expect(await done).toEqual([]);
+  });
+
+  it('books several days in one request', async () => {
+    localStorage.setItem('user', 'alex');
+    const days = [new Date('2026-12-28T12:00:00Z'), new Date('2026-12-30T12:00:00Z')];
+    const done = service.setJoins(3, days, null);
+    const req = http.expectOne('/api/update/joinrooms_dates');
+    expect(req.request.body).toEqual({ room_id: 3, dates: days.map(d => d.toISOString()), username: 'alex' });
+    req.flush('ok');
+    expect(await done).toBeTrue();
+    localStorage.clear();
   });
 });

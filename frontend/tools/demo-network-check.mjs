@@ -1,6 +1,7 @@
 /**
- * The acceptance gate for the demo build: load it in a real browser, pick both
- * roles, visit every page, book and cancel a desk, and fail if a single request
+ * The acceptance gate for the demo build: load it in a real browser at phone
+ * size, pick both roles, visit every page, book and cancel a desk, book every
+ * week, upload a floor plan, and fail if a single request
  * went to /api/, the page logged an error, or axe-core finds a WCAG 2.1 A/AA
  * violation on a whole page.
  *
@@ -44,7 +45,8 @@ try {
 }
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
+// Phone first: the layout under test is the one with the tab bar at the bottom.
+const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
 
 const apiRequests = [];
 const errors = [];
@@ -54,6 +56,12 @@ page.on('pageerror', e => errors.push('pageerror: ' + e.message));
 page.on('dialog', d => { errors.push('dialog: ' + d.message()); d.dismiss(); });
 
 const settle = () => page.waitForTimeout(600);
+const go = async route => { await page.evaluate(r => { location.hash = '#' + r; }, route); await settle(); };
+const status = () => page.locator('[role="status"]').innerText();
+const focused = () => page.evaluate(() => document.activeElement?.textContent?.replace(/\s+/g, ' ').trim() ?? '');
+
+const PAGES = ['/today', '/weekday', '/office-layout', '/room/2', '/room/2/someone-else', '/room/2/weekly'];
+const ADMIN_PAGES = ['/admin-create', '/admin/room/2', '/admin/office/1', '/admin/office/new', '/admin/office/1/new-room', '/admin/office/1/floor-plan'];
 
 const a11yFindings = [];
 async function axe(label) {
@@ -64,7 +72,7 @@ async function axe(label) {
     AXE_TAGS,
   );
   for (const v of violations) a11yFindings.push(`${label}: ${v.impact}: ${v.id} - ${v.help} [${v.targets.join(', ')}]`);
-  console.log(`  ${''.padEnd(22)} axe: ${violations.length ? violations.map(v => v.id).join(', ') : 'no violations'}`);
+  console.log(`  ${''.padEnd(36)} axe: ${violations.length ? violations.map(v => v.id).join(', ') : 'no violations'}`);
 }
 
 async function visit(hash) {
@@ -88,12 +96,17 @@ for (const role of ['user', 'admin']) {
   await page.getByRole('button', { name: new RegExp(`\\(${role}\\)`) }).click();
   await settle();
   // In-app navigation keeps the in-memory session; a full reload would sign out.
-  for (const route of ['/today', '/weekday', '/office-layout', ...(role === 'admin' ? ['/admin-create'] : [])]) {
+  for (const route of [...PAGES, ...(role === 'admin' ? ADMIN_PAGES : [])]) {
     await page.evaluate(r => { location.hash = '#' + r; }, route);
     await settle();
-    console.log(`  ${route.padEnd(22)} ${page.url().split('#')[1]}`);
+    console.log(`  ${route.padEnd(36)} ${await page.title()}`);
     if (!page.url().endsWith('#' + route)) errors.push(`${role}: ${route} redirected to ${page.url()}`);
     await axe(`${role} ${route}`);
+  }
+  if (role === 'user') {
+    await page.evaluate(() => { location.hash = '#/admin-create'; });
+    await settle();
+    if (!page.url().endsWith('#/today')) errors.push(`user reached /admin-create (${page.url()})`);
   }
 }
 
@@ -113,23 +126,61 @@ if (afterSkip !== 'main-content') errors.push(`skip link moved focus to "${after
 if (!page.url().endsWith('#/today')) errors.push(`skip link navigated to ${page.url()}`);
 
 console.log('Book and cancel on /today:');
-await page.evaluate(() => { location.hash = '#/today'; });
+await go('/today');
+const join = page.getByRole('button', { name: /^Join / }).first();
+const room = (await join.innerText()).replace(/^Join\s*/, '').trim() || (await join.textContent()).replace(/^\s*Join\s*/, '').trim();
+await join.click();
 await settle();
-const before = await page.getByRole('button', { name: 'Delete' }).count();
-const select = page.getByLabel('Room', { exact: true }).first();
-if (await select.count()) {
-  await select.selectOption({ index: 3 });
-  await page.getByRole('button', { name: 'Join Room' }).first().click();
-  await settle();
-} else {
-  errors.push('no room select on /today');
-}
-const after = await page.getByRole('button', { name: 'Delete' }).count();
-console.log(`  delete buttons: ${before} -> ${after}`);
-if (after !== before + 1) errors.push(`joining a room should add one participant (${before} -> ${after})`);
-if (after > 0) {
-  await page.getByRole('button', { name: 'Delete' }).first().click();
-  await settle();
+let said = await status();
+console.log(`  joined ${room}: "${said}", focus on "${await focused()}"`);
+if (!said.startsWith(`You joined ${room}`)) errors.push(`joining ${room} announced "${said}"`);
+if (await focused() !== `Leave ${room}`) errors.push(`after joining, focus is on "${await focused()}", not on "Leave ${room}"`);
+await page.getByRole('button', { name: `Leave ${room}` }).click();
+await settle();
+said = await status();
+console.log(`  left: "${said}"`);
+if (!said.startsWith(`You left ${room}`)) errors.push(`leaving ${room} announced "${said}"`);
+
+console.log('Book every week:');
+await go('/room/3/weekly');
+await page.getByRole('button', { name: /^Book / }).click();
+await settle();
+const alert = await page.getByRole('alert').innerText().catch(() => '');
+if (!alert.includes('Choose at least one day.')) errors.push(`weekly booking without a day showed "${alert}"`);
+await axe('weekly booking with error');
+await page.getByLabel('Monday').check();
+await page.getByLabel('Thursday').check();
+await page.getByLabel('For how many weeks').selectOption({ label: '2 weeks' });
+await page.getByRole('button', { name: 'Book 4 days' }).click();
+await settle();
+said = await status();
+console.log(`  "${said}"`);
+if (!/^Booked Room 1\.03\. Every Monday and Thursday from .+: 4 days\.$/.test(said)) errors.push(`weekly booking announced "${said}"`);
+if (!/#\/room\/3\?date=/.test(page.url())) errors.push(`weekly booking ended on ${page.url()}`);
+
+console.log('Upload a floor plan:');
+await go('/admin/office/2/floor-plan');
+// A 1x1 PNG.
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+await page.getByLabel('Picture').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png });
+await page.getByLabel('Describe the plan in one sentence').fill('Two rooms, Room A by the window.');
+await page.waitForTimeout(200);
+await axe('floor plan form, filled');
+await page.getByRole('button', { name: 'Save floor plan' }).click();
+await settle();
+said = await status();
+console.log(`  "${said}"`);
+if (said !== 'Floor plan of Heidelberg saved.') errors.push(`floor plan upload announced "${said}"`);
+await go('/office-layout');
+const alts = await page.locator('figure img').evaluateAll(imgs => imgs.map(i => i.alt));
+if (!alts.includes('Two rooms, Room A by the window.')) errors.push(`offices page shows alt texts ${JSON.stringify(alts)}`);
+
+console.log('Wide screen:');
+await page.setViewportSize({ width: 1280, height: 900 });
+for (const route of ['/today', '/weekday', '/admin-create']) {
+  await go(route);
+  console.log(`  ${route}`);
+  await axe(`wide ${route}`);
 }
 
 await browser.close();

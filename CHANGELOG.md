@@ -16,6 +16,13 @@ publish. Earlier work predates this file and is only in the git log.
 
 ### Added
 
+- A page per room (`/room/:id`): description, who is in, Join, and "Book for
+  someone else" and "Book every week" as their own pages instead of pop-ups.
+- Floor-plan upload for admins: a picture plus a one-sentence description, which
+  screen readers read in its place. Works in the demo; the backend endpoint is
+  still to come (see CLAUDE.md, "Known gaps").
+- Every page sets a document title, confirmations are announced to screen
+  readers, and focus moves to the page heading after navigating.
 - A demo of the frontend on GitHub Pages: the whole app with sample data and no
   server. Visitors pick a role (user or admin) instead of signing in; a demo bar
   switches role and resets the data. See `docu/demo.md`.
@@ -33,6 +40,10 @@ publish. Earlier work predates this file and is only in the git log.
 
 ### Changed
 
+- New phone-first, screen-reader-first design: a tab bar at the bottom, offices
+  stacked one below the other, one line and one Join/Leave button per room, room
+  descriptions moved to the room page. The week is one section per day for one
+  office. System font for text, serif headings.
 - Frontend on Angular 22 (from 19), ng-bootstrap 21, Bootstrap 5.3.9. Needs
   Node 22.22 or newer.
 - CI builds only the small production image (`Dockerfile`, cargo-chef,
