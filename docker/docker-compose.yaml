@@ -1,18 +1,25 @@
-version: "3.9"
+# Local stack: the app (built from Dockerfile.dev) and MySQL 8 seeded with the MRBS schema.
+#
+#   cp docker/template.env docker/.env    # fill in the OAuth values
+#   cd docker && docker compose up -d --build
+#
+# Paths are relative to this file, so the build context and backup.sql point one level up.
 
 services:
   app:
-    build: ../Dockerfile.dev
+    build:
+      context: ..
+      dockerfile: Dockerfile.dev
     container_name: workspace_booking_app
     depends_on:
-      - db
+      db:
+        condition: service_healthy
     environment:
       # SeaORM connection URL
       DATABASE_URL: mysql://worker:worker@db:3306/mrbs
     env_file: .env
     ports:
       - "5150:5150"
-    command: []
     networks:
       - backend
 
@@ -28,7 +35,15 @@ services:
       - "3306:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ./backup.sql:/docker-entrypoint-initdb.d/backup.sql:ro
+      # Runs once, on the first start with an empty db_data volume.
+      - ../backup.sql:/docker-entrypoint-initdb.d/backup.sql:ro
+    # The app connects at startup; wait until MySQL answers rather than until the container runs.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uworker", "-pworker"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
     networks:
       - backend
 

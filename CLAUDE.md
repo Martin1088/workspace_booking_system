@@ -56,7 +56,9 @@ login through **OAuth2 (Authentik / Entra ID)**. Based on the PHP meeting-room s
 tables it still uses. One image holds both: the backend serves the built SPA
 (`server.middlewares.static` + fallback in `config/*.yaml`). `Dockerfile` is the production image
 (cargo-chef layer caching, distroless runtime); `Dockerfile.dev` is the older single-stage build.
-Both install Node for the frontend build - keep it at 22.22+ (Angular 22), currently 24. Helm chart in
+Both install Node for the frontend build - keep it at 22.22+ (Angular 22), currently 24.
+`Dockerfile` pins Rust 1.97: newer compilers reject the `redis` 0.22 crate that Loco 0.15 pulls
+in, so don't move it to a floating `latest` tag before upgrading Loco. Helm chart in
 `charts/workspace-booking`, deployment notes in `docu/`.
 
 ### Backend layout (`src/`)
@@ -88,10 +90,9 @@ Friday of the given date's week. Dates travel as RFC 3339 strings.
   `o_auth2_sessions`.
 - `config/test.yaml` defaults `DATABASE_URL` to a **Postgres** URL while the app and compose
   stack use MySQL - set `DATABASE_URL` explicitly for `cargo test`.
-- `docker/docker-compose.yaml` mounts `./backup.sql` relative to `docker/`, but the file sits at
-  the repo root; copy it or fix the path when you need a seeded database. Its `build:
-  ../Dockerfile.dev` names a file where Compose expects a directory; use
-  `build: { context: .., dockerfile: Dockerfile.dev }` if `docker compose build` refuses it.
+- `docker/docker-compose.yaml` builds with the repo root as context and mounts `../backup.sql`
+  (paths are relative to `docker/`). The dump only loads into an empty
+  `db_data` volume (`docker compose down -v` to start over).
 
 ### Authentication
 

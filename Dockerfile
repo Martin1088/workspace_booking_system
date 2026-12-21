@@ -1,4 +1,7 @@
-FROM lukemathwalker/cargo-chef:latest-rust-bookworm AS chef
+# Rust is pinned: loco 0.15 pulls in redis 0.22 (via rusty-sidekiq), which newer
+# compilers reject (E0277 `!: FromRedisValue`, rust-lang/rust#148922). Raise it
+# together with the loco upgrade, not on its own.
+FROM lukemathwalker/cargo-chef:latest-rust-1.97.0-bookworm AS chef
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
