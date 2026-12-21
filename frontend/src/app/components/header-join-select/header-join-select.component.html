@@ -7,9 +7,11 @@
     [(ngModel)]="select_room"
   >
     <option [ngValue]="null">Select a room</option>
-    <option *ngFor="let room of res" [ngValue]="room">
-      {{ room.room_name }} - {{ room.description }}
-    </option>
+    @for (room of res; track room) {
+      <option [ngValue]="room">
+        {{ room.room_name }} - {{ room.description }}
+      </option>
+    }
   </select>
 </div>
 
@@ -22,9 +24,11 @@
     [(ngModel)]="selectedUser"
   >
     <option [ngValue]="username" selected>You({{ username }})</option>
-    <option *ngFor="let user of users" [ngValue]="user">
-      {{ user }}
-    </option>
+    @for (user of users; track user) {
+      <option [ngValue]="user">
+        {{ user }}
+      </option>
+    }
   </select>
   <small class="form-text">Select another user if needed</small>
 
@@ -45,11 +49,14 @@
   (click)="handleCardDate()"
   [disabled]="loading"
 >
-  <span
-    *ngIf="loading"
-    class="spinner-border spinner-border-sm"
-    role="status"
-    aria-hidden="true"
-  ></span>
-  <span *ngIf="!loading">Join Room</span>
+  @if (loading) {
+    <span
+      class="spinner-border spinner-border-sm"
+      role="status"
+      aria-hidden="true"
+    ></span>
+  }
+  @if (!loading) {
+    <span>Join Room</span>
+  }
 </button>

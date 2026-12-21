@@ -1,14 +1,13 @@
 import { Component, Input } from '@angular/core';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
-import { CommonModule } from '@angular/common';
 
 @Component({
   selector: 'app-overview-table',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './overview-table.component.html',
-  styleUrl: './overview-table.component.css'
+  styleUrl: './overview-table.component.css',
 })
 export class OverviewTableComponent {
   @Input() res!: Room[];
@@ -16,7 +15,7 @@ export class OverviewTableComponent {
   @Input() date!: string;
   @Input() loading!: boolean;
 
-  constructor(private fetchService: FetchService) { }
+  constructor(private fetchService: FetchService) {}
 
   getName(username: string): string {
     return username.includes('@') ? username.split('@')[0] : username;
@@ -24,8 +23,10 @@ export class OverviewTableComponent {
 
   deleteJoin(id: number) {
     this.loading = true;
-    this.fetchService.deleteJoin(id, new Date(this.date), this.weekOrDay).then(() => {
-      this.loading = false;
-    });
+    this.fetchService
+      .deleteJoin(id, new Date(this.date), this.weekOrDay)
+      .then(() => {
+        this.loading = false;
+      });
   }
 }
