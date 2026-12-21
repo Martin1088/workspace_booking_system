@@ -1,44 +1,32 @@
-<main>
-<div class="d-flex flex-row justify-content-center">
-  <div class="card mx-auto border-info mb-3">
-    <div class="card-body">
-      <h1 class="card-title h3">Login</h1>
-      <div class="bg-info p-3 rounded border border-dark">
-        @if (defaultLogin) {
-        <form (ngSubmit)="onLogin()" #loginForm="ngForm" novalidate>
-          <div class="form-group mb-2">
-            <label for="email">Email</label>
-            <input id="email" class="form-control" type="email" name="email" [(ngModel)]="email" required/>
-          </div>
-          <div class="form-group mb-3">
-            <label for="password">Password</label>
-            <input id="password" class="form-control" type="password" name="password" [(ngModel)]="password" required/>
-          </div>
-          <div class="d-flex gap-2">
-            <button type="submit" class="btn btn-primary">Login default</button>
-            <a [routerLink]="['/register']"
-               class="btn btn-outline-dark"
-               [class.disabled]="isDisabled"
-               [attr.aria-disabled]="isDisabled">
-              Register
-            </a>
-          </div>
-        </form>
-        }
-        @if (demo) {
-          <p>This demo has no sign-in. Pick who you want to be:</p>
-          <div class="d-flex flex-column gap-2">
-            @for (role of demoRoles; track role) {
-              <button type="button" class="btn btn-light" (click)="demo.switchTo(role)">
-                Continue as {{ demo.people[role].name }} ({{ role }})
-              </button>
-            }
-          </div>
-        } @else {
-          <button type="button" class="btn btn-dark" (click)="onOAuthLogin()">Login to your workspace with OAuth</button>
+<main class="sign-in">
+  <div class="sign-in-box">
+    <p class="app-name" aria-hidden="true">Workspace Booking</p>
+    <h1>Sign in</h1>
+    @if (defaultLogin) {
+      <form class="form-panel" (ngSubmit)="onLogin()" #loginForm="ngForm" novalidate>
+        <div class="field">
+          <label for="email">Email</label>
+          <input id="email" type="email" name="email" autocomplete="username" [(ngModel)]="email" required />
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input id="password" type="password" name="password" autocomplete="current-password" [(ngModel)]="password" required />
+        </div>
+        <button type="submit" class="btn btn-block">Sign in with email</button>
+        <a [routerLink]="['/register']" class="back-link" [class.disabled]="isDisabled" [attr.aria-disabled]="isDisabled">Register</a>
+      </form>
+    }
+    @if (demo) {
+      <div class="form-panel">
+        <p class="mb-0">This demo has no sign-in. Pick who you want to be:</p>
+        @for (role of demoRoles; track role) {
+          <button type="button" class="btn btn-block" (click)="demo.switchTo(role)">
+            Continue as {{ demo.people[role].name }} ({{ role }})
+          </button>
         }
       </div>
-    </div>
+    } @else {
+      <button type="button" class="btn btn-block" (click)="onOAuthLogin()">Sign in to your workspace</button>
+    }
   </div>
-</div>
 </main>

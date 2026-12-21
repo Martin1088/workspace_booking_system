@@ -1,0 +1,31 @@
+<div class="page-head">
+  <h1>Admin</h1>
+  <p class="sub">Offices, rooms and floor plans</p>
+</div>
+
+<div class="page-body">
+  @for (area of areas; track area.id) {
+    <section class="panel" [attr.aria-labelledby]="'admin-office-' + area.id">
+      <h2 [id]="'admin-office-' + area.id">{{ area.area_name }}</h2>
+      @if (area.rooms.length) {
+        <ul class="link-list" [attr.aria-label]="'Rooms in ' + area.area_name">
+          @for (room of area.rooms; track room.id) {
+            <li><a [routerLink]="['/admin/room', room.id]">{{ room.room_name }}<span class="muted">, {{ room.capacity }} desks</span></a></li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">No rooms yet.</p>
+      }
+      <ul class="link-list secondary" [attr.aria-label]="'Change ' + area.area_name">
+        <li><a [routerLink]="['/admin/office', area.id, 'new-room']">Add a room to {{ area.area_name }}</a></li>
+        <li><a [routerLink]="['/admin/office', area.id, 'floor-plan']">Change the floor plan<span class="visually-hidden"> of {{ area.area_name }}</span></a></li>
+        <li><a [routerLink]="['/admin/office', area.id]">Rename or delete {{ area.area_name }}</a></li>
+      </ul>
+    </section>
+  } @empty {
+    @if (loaded) {
+      <p class="empty">There are no offices yet.</p>
+    }
+  }
+  <a class="btn btn-block" routerLink="/admin/office/new">Add an office</a>
+</div>

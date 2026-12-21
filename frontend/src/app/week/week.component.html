@@ -1,0 +1,55 @@
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  <div class="day-nav" role="group" aria-label="Choose a week">
+    <button type="button" class="btn-square" (click)="shift(-1)">
+      <span aria-hidden="true">‹</span><span class="visually-hidden">Previous week</span>
+    </button>
+    @if (offices.length > 1) {
+      <div class="field field-inline">
+        <label for="week-office">Office</label>
+        <select id="week-office" [ngModel]="officeId" (ngModelChange)="chooseOffice($event)">
+          @for (a of offices; track a.id) {
+            <option [ngValue]="a.id">{{ a.area_name }}</option>
+          }
+        </select>
+      </div>
+    } @else {
+      <span class="day-nav-spacer"></span>
+    }
+    <button type="button" class="btn-square" (click)="shift(1)">
+      <span aria-hidden="true">›</span><span class="visually-hidden">Next week</span>
+    </button>
+  </div>
+</div>
+
+<div class="page-body" [attr.aria-busy]="loading">
+  @for (day of days; track day.key) {
+    <section class="office" [attr.aria-labelledby]="'day-' + day.key">
+      <h2 [id]="'day-' + day.key">{{ longDay(day.date) }}@if (isToday(day.date)) {<span class="today-tag">, today</span>}</h2>
+      @if (day.mine) {
+        <p class="your-desk-line">You: {{ where(day.mine) }}</p>
+      }
+      @if (day.area && day.area.rooms.length) {
+        <ul class="panel" role="list">
+          @for (room of day.area.rooms; track room.id) {
+            <li>
+              <span>{{ room.room_name }}</span>
+              @if (free(room) === 0) {
+                <strong class="full">Full</strong>
+              } @else {
+                <span>{{ free(room) }} free</span>
+              }
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">No rooms in this office.</p>
+      }
+      <a class="day-link" routerLink="/today" [queryParams]="{ date: day.key }">Book {{ longDay(day.date) }}</a>
+    </section>
+  } @empty {
+    @if (loaded) {
+      <p class="empty">There are no offices yet.</p>
+    }
+  }
+</div>

@@ -1,0 +1,58 @@
+<div class="page-head">
+  <a class="back-link" routerLink="/today" [queryParams]="{ date: key }"><span aria-hidden="true">‹ </span>Today</a>
+  @if (ctx) {
+    <h1>{{ ctx.room.room_name }}, {{ ctx.area.area_name }}</h1>
+  } @else {
+    <h1>{{ loaded ? 'Room not found' : 'Room' }}</h1>
+  }
+  <p class="sub">{{ longDay(date) }}</p>
+</div>
+
+<div class="page-body">
+  @if (ctx; as c) {
+    <section class="panel" aria-labelledby="about-heading">
+      <h2 id="about-heading">About this room</h2>
+      <p>{{ c.room.description || 'No description yet.' }}</p>
+      <p class="muted">{{ c.room.capacity }} desks</p>
+    </section>
+
+    <section class="panel" aria-labelledby="who-heading">
+      <h2 id="who-heading">Who is in ({{ c.room.participants.length }} of {{ c.room.capacity }})</h2>
+      @if (c.room.participants.length) {
+        <ul role="list">
+          @for (p of c.room.participants; track p.id) {
+            <li>
+              <span>{{ p.username === me ? 'You' : displayName(p.username) }}</span>
+              <button type="button" class="btn btn-danger-outline btn-small" [attr.aria-disabled]="busy ? 'true' : null" (click)="remove(p)">
+                @if (p.username === me) { Leave<span class="visually-hidden"> {{ c.room.room_name }}</span> }
+                @else { Remove<span class="visually-hidden"> {{ displayName(p.username) }}</span> }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p>Nobody yet.</p>
+      }
+    </section>
+
+    @if (!mine) {
+      @if (free > 0) {
+        <button type="button" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null" (click)="join()">Join {{ c.room.room_name }}</button>
+      } @else {
+        <p class="empty">This room is full on this day.</p>
+      }
+    }
+
+    <section class="panel" aria-labelledby="more-heading">
+      <h2 id="more-heading">More options</h2>
+      <div class="link-list">
+        @if (free > 0) {
+          <a [routerLink]="['/room', c.room.id, 'someone-else']" [queryParams]="{ date: key }">Book for someone else</a>
+        }
+        <a [routerLink]="['/room', c.room.id, 'weekly']">Book every week</a>
+      </div>
+    </section>
+  } @else if (loaded) {
+    <p class="empty">This room does not exist (any more). <a routerLink="/today" [queryParams]="{ date: key }">Back to all rooms</a>.</p>
+  }
+</div>

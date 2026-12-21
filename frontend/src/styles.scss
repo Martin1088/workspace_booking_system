@@ -1,4 +1,502 @@
-/* You can add global styles to this file, and also import other style files */
-
-/* Importing Bootstrap SCSS file. */
+/* Bootstrap stays for the reboot, the grid on the sign-in pages and utilities
+   such as .visually-hidden. The app's own look is defined below. */
 @use 'bootstrap/scss/bootstrap';
+
+/* Design tokens. Contrast on --c-bg and --c-surface: ink 15:1, muted 5:1 or more,
+   pine 5.9:1 (white text on pine as well), amber 6:1. */
+:root {
+  --c-bg: #edf1f5;
+  --c-surface: #ffffff;
+  --c-ink: #17232e;
+  --c-muted: #556372;
+  --c-line: #d5dde5;
+  --c-pine: #1e6e52;
+  --c-pine-dark: #155540;
+  --c-pine-soft: #e1f0e9;
+  --c-amber: #8a5208;
+  --c-danger: #a3261b;
+  --c-focus: #1d4ed8;
+
+  /* Like accessible-job-manager: the reader's own system font for text, a
+     serif for headings. Nothing is downloaded. */
+  --font-text: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: Georgia, 'Iowan Old Style', 'Palatino Linotype', Palatino, serif;
+
+  --radius: 0.875rem;
+  --radius-small: 0.625rem;
+  --tabbar-height: 4.25rem;
+  --content-width: 40rem;
+
+  --bs-body-font-family: var(--font-text);
+  --bs-body-bg: var(--c-bg);
+  --bs-body-color: var(--c-ink);
+  --bs-link-color-rgb: 30, 110, 82;
+  --bs-link-hover-color-rgb: 21, 85, 64;
+}
+
+body {
+  font-size: 1rem;
+  line-height: 1.45;
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  color: var(--c-ink);
+  margin: 0;
+}
+
+h1 { font-size: 1.6rem; line-height: 1.2; font-weight: 700; }
+h2 { font-size: 1.2rem; line-height: 1.25; font-weight: 700; }
+h3 { font-size: 1.05rem; line-height: 1.25; font-weight: 700; }
+
+:focus-visible {
+  outline: 3px solid var(--c-focus);
+  outline-offset: 2px;
+}
+
+/* Headings get focus from script after a navigation, so screen readers start
+   there; they are not controls, so they show no focus ring. */
+h1[tabindex='-1']:focus { outline: none; }
+
+/* ---------- Page frame ---------- */
+
+.page-head {
+  background: var(--c-surface);
+  border-bottom: 1px solid var(--c-line);
+  padding: 1rem 1rem 0.875rem;
+}
+
+.page-head > *,
+.page-body > * {
+  max-width: var(--content-width);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.page-head .sub {
+  color: var(--c-muted);
+  margin: 0.15rem auto 0;
+}
+
+.page-body {
+  padding: 1rem 0.75rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.page-body > * {
+  width: 100%;
+}
+
+.back-link {
+  display: inline-block;
+  font-weight: 700;
+  color: var(--c-pine);
+  text-decoration: none;
+  margin-bottom: 0.35rem;
+  padding: 0.25rem 0;
+}
+
+.back-link:hover { text-decoration: underline; }
+
+/* ---------- Day / week navigation ---------- */
+
+.day-nav {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.btn-square {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--c-line);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  font-size: 1.4rem;
+  line-height: 1;
+}
+
+.btn-square:hover { background: var(--c-bg); }
+
+.date-field {
+  flex: 1;
+  margin: 0;
+}
+
+.date-field input,
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  border: 1px solid #8795a3;
+  border-radius: var(--radius-small);
+  background: var(--c-surface);
+  color: var(--c-ink);
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+}
+
+.date-field input { text-align: center; font-weight: 700; }
+
+/* ---------- Sections and lists ---------- */
+
+.office > h2,
+.section-title {
+  padding: 0 0.25rem 0.5rem;
+}
+
+.card-list,
+.room-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.card-list > li,
+.room-list > li {
+  border-top: 1px solid var(--c-line);
+}
+
+.card-list > li:first-child,
+.room-list > li:first-child {
+  border-top: 0;
+}
+
+.room {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.15rem 0.75rem;
+  align-items: center;
+  padding: 0.75rem 0.75rem 0.75rem 0.875rem;
+}
+
+.room.mine { background: var(--c-pine-soft); }
+
+.room-name a {
+  color: var(--c-ink);
+  text-decoration: underline;
+  text-decoration-color: #9aa8b5;
+  text-underline-offset: 0.2em;
+}
+
+.room-name a:hover { text-decoration-color: var(--c-ink); }
+
+.room-status {
+  grid-column: 1;
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--c-muted);
+}
+
+.room-status strong { color: var(--c-ink); }
+.room-status .full,
+.full-label { color: var(--c-amber); font-weight: 700; }
+
+.room-action {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+
+.panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+}
+
+.panel > h2 { font-size: 1.05rem; margin-bottom: 0.4rem; }
+.panel p { margin: 0; }
+.panel ul { list-style: none; margin: 0; padding: 0; }
+
+.panel li {
+  border-top: 1px solid var(--c-line);
+  padding: 0.55rem 0;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.panel li:first-child { border-top: 0; }
+.panel li > .btn { margin-left: auto; }
+
+.link-list a {
+  display: block;
+  padding: 0.65rem 0;
+  font-weight: 700;
+  color: var(--c-pine);
+  text-decoration: none;
+}
+
+.link-list a:hover { text-decoration: underline; }
+
+.your-desk {
+  background: var(--c-surface);
+  border: 2px solid var(--c-pine);
+  border-radius: var(--radius);
+  padding: 0.75rem 1rem;
+}
+
+.your-desk h2 {
+  font-family: var(--font-text);
+  font-size: 0.95rem;
+  color: var(--c-pine);
+}
+
+.your-desk p {
+  margin: 0.15rem 0 0;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.empty {
+  color: var(--c-muted);
+  margin: 0;
+  padding: 0 0.25rem;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn-primary-solid,
+.btn-secondary-outline,
+.btn-danger-outline,
+.btn-block {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-small);
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.btn-primary-solid,
+.btn-block {
+  background: var(--c-pine);
+  border: 2px solid var(--c-pine);
+  color: #fff;
+}
+
+.btn-primary-solid:hover,
+.btn-block:hover {
+  background: var(--c-pine-dark);
+  border-color: var(--c-pine-dark);
+  color: #fff;
+}
+
+.btn-secondary-outline {
+  background: var(--c-surface);
+  border: 2px solid var(--c-ink);
+  color: var(--c-ink);
+}
+
+.btn-secondary-outline:hover { background: var(--c-bg); color: var(--c-ink); }
+
+.btn-danger-outline {
+  background: var(--c-surface);
+  border: 2px solid var(--c-danger);
+  color: var(--c-danger);
+}
+
+.btn-danger-outline:hover { background: #fbeceb; color: var(--c-danger); }
+
+.btn-block {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3rem;
+}
+
+.btn[aria-disabled='true'] { opacity: 0.6; cursor: progress; }
+
+.btn-small {
+  min-height: 2.5rem;
+  padding: 0.3rem 0.75rem;
+  font-size: 0.95rem;
+}
+
+/* ---------- Forms ---------- */
+
+.form-panel {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
+.field label,
+.field .label,
+fieldset legend {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 0.35rem;
+  font-size: 1rem;
+}
+
+.field .hint {
+  color: var(--c-muted);
+  font-size: 0.9rem;
+  margin: 0.3rem 0 0;
+}
+
+.field .error,
+.form-error {
+  color: var(--c-danger);
+  font-weight: 700;
+  margin: 0.3rem 0 0;
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  border-top: 1px solid var(--c-line);
+  margin: 0;
+  font-size: 1rem;
+}
+
+.check:first-of-type { border-top: 0; }
+
+.check input {
+  width: 1.4rem;
+  height: 1.4rem;
+  accent-color: var(--c-pine);
+  flex: none;
+}
+
+.summary {
+  background: var(--c-pine-soft);
+  border-radius: var(--radius-small);
+  padding: 0.65rem 0.8rem;
+  margin: 0;
+}
+
+.confirm {
+  border: 2px solid var(--c-danger);
+  border-radius: var(--radius);
+  padding: 0.875rem 1rem;
+  background: var(--c-surface);
+}
+
+.confirm p { margin: 0 0 0.75rem; font-weight: 700; }
+.confirm .actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+.check label { flex: 1; padding: 0.5rem 0; cursor: pointer; }
+fieldset .error { color: var(--c-danger); font-weight: 700; margin: 0.3rem 0 0; }
+
+/* ---------- Week ---------- */
+
+ul.panel {
+  list-style: none;
+  margin: 0;
+  padding: 0.25rem 1rem;
+}
+
+ul.panel li > :last-child { margin-left: auto; }
+ul.panel .nowrap { white-space: nowrap; }
+
+.field-inline {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.field-inline label { margin: 0; flex: none; }
+.day-nav-spacer { flex: 1; }
+.today-tag { color: var(--c-pine); }
+
+.your-desk-line {
+  margin: 0 0.25rem 0.5rem;
+  font-weight: 700;
+  color: var(--c-pine);
+}
+
+.day-link {
+  display: inline-block;
+  margin: 0.5rem 0.25rem 0;
+  padding: 0.35rem 0;
+  font-weight: 700;
+  color: var(--c-pine);
+}
+
+/* ---------- Offices ---------- */
+
+.floor-plan {
+  margin: 0 0 1rem;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.floor-plan img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.floor-plan figcaption {
+  padding: 0.5rem 0.875rem;
+  color: var(--c-muted);
+  font-size: 0.9rem;
+}
+
+.preview-plan {
+  max-width: 100%;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--c-line);
+}
+
+/* ---------- Admin ---------- */
+
+ul.link-list { list-style: none; margin: 0; padding: 0; }
+ul.link-list li + li { border-top: 1px solid var(--c-line); }
+.link-list.secondary { margin-top: 0.5rem; border-top: 2px solid var(--c-line); }
+.muted { color: var(--c-muted); font-weight: 400; }
+.page-body > .btn-danger-outline { align-self: flex-start; width: auto; }
+
+/* ---------- Sign-in pages ---------- */
+
+.sign-in {
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+.sign-in-box {
+  width: 100%;
+  max-width: 24rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sign-in .app-name {
+  margin: 0;
+  color: var(--c-pine);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.btn-block:disabled { opacity: 0.6; }
+a.disabled { pointer-events: none; opacity: 0.65; }

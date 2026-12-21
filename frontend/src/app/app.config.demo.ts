@@ -1,9 +1,9 @@
-import { ApplicationConfig, EnvironmentInjector, inject, provideAppInitializer, provideZoneChangeDetection } from '@angular/core';
+import { ApplicationConfig, EnvironmentInjector, provideZoneChangeDetection } from '@angular/core';
 import { HttpBackend, provideHttpClient, withXhr } from '@angular/common/http';
-import { Title } from '@angular/platform-browser';
-import { provideRouter, withHashLocation } from '@angular/router';
+import { TitleStrategy, provideRouter, withHashLocation } from '@angular/router';
 
 import { routes } from './app.routes';
+import { AppTitleStrategy } from './shared/page-title';
 import { DemoBackend } from './demo/demo-backend';
 import { createDemoControls } from './demo/demo-controls';
 import { DEMO_CONTROLS, DEMO_MODE } from './demo/demo-mode';
@@ -26,12 +26,12 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(withXhr()),
     { provide: HttpBackend, useClass: DemoBackend },
     { provide: 'API_BASE_URL', useValue: '/api/' },
+    { provide: TitleStrategy, useExisting: AppTitleStrategy },
     { provide: DEMO_MODE, useValue: true },
     {
       provide: DEMO_CONTROLS,
       useFactory: (injector: EnvironmentInjector) => createDemoControls(injector),
       deps: [EnvironmentInjector],
     },
-    provideAppInitializer(() => { inject(Title).setTitle('Demo — Workspace Booking System'); }),
   ],
 };

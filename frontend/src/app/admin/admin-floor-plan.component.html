@@ -1,0 +1,36 @@
+<div class="page-head">
+  <a class="back-link" routerLink="/admin-create"><span aria-hidden="true">‹ </span>Admin</a>
+  <h1>{{ heading }}</h1>
+</div>
+
+<div class="page-body">
+  <form class="form-panel" (ngSubmit)="save()" novalidate>
+    <div class="field">
+      <label for="plan-file">Picture</label>
+      <input id="plan-file" name="file" type="file" accept="image/jpeg,image/png" (change)="choose($event)"
+             [attr.aria-invalid]="fileError ? 'true' : null"
+             [attr.aria-describedby]="fileError ? 'plan-file-hint plan-file-error' : 'plan-file-hint'" />
+      <p class="hint" id="plan-file-hint">JPEG or PNG, up to 5 MB.</p>
+      @if (fileError) {
+        <p class="error" id="plan-file-error">{{ fileError }}</p>
+      }
+    </div>
+
+    @if (image) {
+      <img class="preview-plan" [src]="image" [alt]="description || 'Chosen floor plan'" />
+    }
+
+    <div class="field">
+      <label for="plan-description">Describe the plan in one sentence</label>
+      <textarea id="plan-description" name="description" rows="3" [(ngModel)]="description"
+                [attr.aria-invalid]="descriptionError ? 'true' : null"
+                [attr.aria-describedby]="descriptionError ? 'plan-description-hint plan-description-error' : 'plan-description-hint'"></textarea>
+      <p class="hint" id="plan-description-hint">Read out instead of the picture, for example "Entrance in the south, rooms 1.01 to 1.03 along the window side, kitchen next to 1.03."</p>
+      @if (descriptionError) {
+        <p class="error" id="plan-description-error">{{ descriptionError }}</p>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null">Save floor plan</button>
+  </form>
+</div>

@@ -1,101 +1,72 @@
-<h1 class="h2 text-center my-4">Welcome {{ username }}</h1>
-
-@if (!loading) {
-  <div>
-    <div class="d-flex flex-row justify-content-center align-items-center gap-2">
-      <label for="day-date" class="form-label mb-0">Day</label>
-      <input
-        id="day-date"
-        type="date"
-        [valueAsDate]="date"
-        [min]="startdate"
-        [max]="enddate"
-        (change)="onChangeDate($event)"
-      />
-    </div>
-
-    <div class="d-flex flex-row justify-content-center">
-      @for (res of responseMrbs; track res.id) {
-        <div class="card mx-auto border-info mb-3">
-          <div class="card-body">
-            <h2 class="card-title h3">{{ res.area_name }}</h2>
-
-            <div class="bg-info p-3 rounded border border-dark">
-              <app-header-join-select
-                [res]="res.rooms"
-                [users]="usernames"
-                [cardDate]="date.toISOString()"
-                [weekOrDay]="weekOrDay"
-              ></app-header-join-select>
-
-              <app-overview-table
-                [res]="res.rooms"
-                [date]="date.toISOString()"
-                [weekOrDay]="weekOrDay"
-              ></app-overview-table>
-            </div>
-
-            <div class="mt-4 bg-info p-3 rounded border border-dark">
-              <h3 class="h4">Book a room for {{ res.area_name }} the next week(s) select here:</h3>
-
-              <label [for]="'book-room-' + res.id">Room for repeated booking</label>
-              <select
-                class="form-select mb-3"
-                [id]="'book-room-' + res.id"
-                [(ngModel)]="booking_roomid"
-              >
-                @for (room of res.rooms; track room.id) {
-                  <option [value]="room.id">{{ room.room_name }}</option>
-                }
-              </select>
-
-              <div class="mb-3 d-flex flex-column">
-                @for (day of workingDays; track day.num) {
-                  <div class="form-check form-check-inline">
-                    <input
-                      type="checkbox"
-                      class="form-check-input"
-                      [id]="day.name + res.area_name"
-                      [value]="day.num"
-                      [checked]="hasDay(res.area_name, day.num)"
-                      (change)="updateBookingDays(res.area_name, day.num, $event)"
-                    />
-                    <label class="form-check-label" [for]="day.name + res.area_name">
-                      {{ day.name }}
-                    </label>
-                  </div>
-                }
-
-                <label class="form-label" [for]="'repeat-weeks-' + res.id">
-                  Repeating {{ repeat_weeks }} week(s):
-                </label>
-
-                <input
-                  [id]="'repeat-weeks-' + res.id"
-                  type="range"
-                  class="form-range mb-3"
-                  min="1"
-                  max="15"
-                  [(ngModel)]="repeat_weeks"
-                />
-
-                <button
-                  class="btn btn-success"
-                  (click)="setJoins(res.area_name)"
-                  [disabled]="loading || !(bookingdays.get(res.area_name)?.length) "
-                >
-                  @if (loading) {
-                    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-                    Loading...
-                  } @else {
-                    Join Room
-                  }
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
+<div class="page-head">
+  <h1>{{ heading }}</h1>
+  <div class="day-nav" role="group" aria-label="Choose a day">
+    <button type="button" class="btn-square" (click)="shift(-1)">
+      <span aria-hidden="true">‹</span><span class="visually-hidden">Previous day</span>
+    </button>
+    <label class="date-field">
+      <span class="visually-hidden">Pick a date</span>
+      <input type="date" [value]="key" (change)="pick($event)" />
+    </label>
+    <button type="button" class="btn-square" (click)="shift(1)">
+      <span aria-hidden="true">›</span><span class="visually-hidden">Next day</span>
+    </button>
   </div>
-}
+</div>
+
+<div class="page-body" [attr.aria-busy]="loading">
+  @if (myRoom; as mine) {
+    <section class="your-desk" aria-labelledby="your-desk-heading">
+      <h2 id="your-desk-heading">Your desk {{ isToday ? 'today' : 'on this day' }}</h2>
+      <p>{{ mine.area.area_name }}, {{ mine.room.room_name }}</p>
+    </section>
+  }
+
+  @for (area of areas; track area.id) {
+    <section class="office" [attr.aria-labelledby]="'office-' + area.id">
+      <h2 [id]="'office-' + area.id">{{ area.area_name }}</h2>
+      @if (area.rooms.length) {
+        <ul class="room-list" role="list">
+          @for (room of area.rooms; track room.id) {
+            <li class="room" [class.mine]="isMine(room)">
+              <h3 class="room-name">
+                <a [routerLink]="['/room', room.id]" [queryParams]="{ date: key }">{{ room.room_name }}</a>
+              </h3>
+              <p class="room-status">
+                @if (isMine(room)) {
+                  <strong>You</strong>@if (others(room).length) {, {{ others(room).join(', ') }}}.
+                  {{ free(room) }} free.
+                } @else if (free(room) === 0) {
+                  <strong class="full">Full.</strong> {{ others(room).join(', ') }}
+                } @else {
+                  <strong>{{ free(room) }} free</strong> of {{ room.capacity }}.
+                  {{ others(room).length ? others(room).join(', ') : 'Nobody yet.' }}
+                }
+              </p>
+              <div class="room-action">
+                @if (isMine(room) || free(room) > 0) {
+                  <button
+                    type="button"
+                    [class]="isMine(room) ? 'btn btn-secondary-outline' : 'btn btn-primary-solid'"
+                    [attr.aria-disabled]="busyRoom !== null ? 'true' : null"
+                    (click)="toggle(area, room)"
+                  >
+                    {{ isMine(room) ? 'Leave' : 'Join' }}<span class="visually-hidden"> {{ room.room_name }}</span>
+                  </button>
+                } @else {
+                  <span class="full-label" aria-hidden="true">Full</span>
+                }
+              </div>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="empty">This office has no rooms yet.</p>
+      }
+    </section>
+  } @empty {
+    @if (loaded) {
+      <p class="empty">There are no offices yet.</p>
+    }
+  }
+</div>

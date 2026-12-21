@@ -1,147 +1,82 @@
-import {Inject, Injectable} from '@angular/core';
-import {RangeOfDefaultEntries, ResponseMsg} from '../models/roomplanner';
-import {BehaviorSubject, firstValueFrom, Observable} from 'rxjs';
-import {API_BASE_URL} from '../api-base-url.token';
+import { Inject, Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, firstValueFrom, Observable } from 'rxjs';
 
-import {HttpClient, HttpParams} from '@angular/common/http';
-import {FetchService} from './fetch.service';
+import { ResponseMsg } from '../models/roomplanner';
+import { FetchService, describeError } from './fetch.service';
 
-
+/**
+ * Offices, rooms and floor plans. Every mutation resolves to whether it worked;
+ * a failure is also put into `FetchService.info$`, which the layout shows as an
+ * alert, so the pages only have to announce success.
+ */
 @Injectable({
   providedIn: 'root'
 })
 export class AdminService {
-  private apiUrl: String;
-  private info: string = "";
+  private readonly apiUrl: string;
   private isAdmin = new BehaviorSubject<boolean>(false);
   isAdmin$ = this.isAdmin.asObservable();
-  public setAdmin(isAdmin: boolean) {
-    this.isAdmin.next(isAdmin);
-  }
-
-  public getAdminValue(): boolean {
-    return this.isAdmin.value;
-  }
-
-  private firstAvailableEntry = new BehaviorSubject<string | null>(null);
-  firstAvailableEntry$ = this.firstAvailableEntry.asObservable();
-
-  private lastAvailableEntry = new BehaviorSubject<string | null>(null);
-  lastAvailableEntry$ = this.lastAvailableEntry.asObservable();
 
   constructor(private fetchService: FetchService, private http: HttpClient,
               @Inject('API_BASE_URL') private baseUrl: string) {
-    this.apiUrl = this.baseUrl + "admin/";
+    this.apiUrl = this.baseUrl + 'admin/';
   }
 
-  private async handleRequest<T>(
-    request$: Observable<T>,
-    defaultError: string
-  ): Promise<void> {
+  setAdmin(isAdmin: boolean): void {
+    this.isAdmin.next(isAdmin);
+  }
+
+  getAdminValue(): boolean {
+    return this.isAdmin.value;
+  }
+
+  private async run<T>(request$: Observable<T>, failure: string): Promise<boolean> {
     try {
-      const res = await firstValueFrom(request$);
-      const message = (res as any)?.message || 'Operation successful';
-      this.fetchService.setInfo(message);
-    } catch (error: any) {
-      const errorMessage = error?.error?.message || error?.message || defaultError;
-      this.fetchService.setInfo(errorMessage);
+      await firstValueFrom(request$);
+      this.fetchService.setInfo(null);
+      return true;
+    } catch (error) {
+      this.fetchService.setInfo(describeError(error, failure));
+      return false;
     }
   }
 
-  async getRangeDefaultEntries() {
-    try {
-      let r = await firstValueFrom(this.http.get<{
-        RangeOfDefaultEntries: RangeOfDefaultEntries
-      }>(this.apiUrl + 'rangedefaultentries'));
-      let res: RangeOfDefaultEntries = r.RangeOfDefaultEntries;
-
-      if (res && typeof res.start === 'string' && typeof res.end === 'string') {
-        this.firstAvailableEntry.next(res.start);
-        this.lastAvailableEntry.next(res.end);
-        console.log('Range fetched:', res);
-      } else {
-        console.error('Unexpected response format:', res);
-      }
-    } catch (e: string | unknown) {
-      console.error('Error fetching range_default_entries:', e);
-      if (typeof e === 'string') {
-        this.fetchService.setInfo(e);
-      }
-    }
+  createArea(area_name: string): Promise<boolean> {
+    return this.run(this.http.post<ResponseMsg>(`${this.apiUrl}createarea`, { area_name }), 'The office could not be added.');
   }
 
-  async setDefaultEntries(startdate: Date, enddate: Date) {
-    let start: string = startdate.toISOString();
-    let end: string = enddate.toISOString();
-    try {
-      let res = await firstValueFrom(this.http.post<string>(this.apiUrl + 'setdefaultentries', {start, end}));
-      console.log(res);
-    } catch (e) {
-      this.fetchService.setInfo(e as string);
-    }
+  deleteArea(area_id: number): Promise<boolean> {
+    return this.run(this.http.delete<ResponseMsg>(`${this.apiUrl}deletearea/${area_id}`), 'The office could not be deleted.');
   }
 
-  async deleteDefaultEntries(startdate: Date, enddate: Date) {
-    let start: string = startdate.toISOString();
-    let end: string = enddate.toISOString();
-    const params = new HttpParams()
-      .set('start', start)
-      .set('end', end);
-    try {
-      let res = await firstValueFrom(this.http.delete(this.apiUrl + 'deletedefaultentries', {params}));
-      console.log(res);
-    } catch (e) {
-      this.fetchService.setInfo(e as string);
-    }
+  updateArea(area_id: number, area_name: string): Promise<boolean> {
+    return this.run(this.http.post<ResponseMsg>(`${this.apiUrl}updatearea/${area_id}`, { area_name }), 'The office could not be renamed.');
   }
 
-  async createArea(area_name: string): Promise<void> {
-    const request$ = this.http.post<ResponseMsg>(`${this.apiUrl}createarea`, {area_name});
-    await this.handleRequest(request$, 'Failed to create area');
+  createRoom(area_id: number, room_name: string, description: string, capacity: number): Promise<boolean> {
+    return this.run(
+      this.http.post<ResponseMsg>(`${this.apiUrl}createroom`, { area_id, room_name, description, capacity }),
+      'The room could not be added.',
+    );
   }
 
-  async deleteArea(area_id: number): Promise<void> {
-    const request$ = this.http.delete<ResponseMsg>(`${this.apiUrl}deletearea/${area_id}`);
-    await this.handleRequest(request$, 'Failed to delete area');
+  deleteRoom(roomId: number): Promise<boolean> {
+    return this.run(this.http.delete<ResponseMsg>(`${this.apiUrl}deleteroom/${roomId}`), 'The room could not be deleted.');
   }
 
-  async updateArea(area_id: number, area_name: string): Promise<void> {
-    const request$ = this.http.post<ResponseMsg>(`${this.apiUrl}updatearea/${area_id}`, {
-      area_name,
-    });
-    await this.handleRequest(request$, 'Failed to update area');
+  updateRoom(room_id: number, room_name: string, description: string, capacity: number, area_id: number): Promise<boolean> {
+    return this.run(
+      this.http.post<ResponseMsg>(`${this.apiUrl}updateroom`, { room_id, area_id, room_name, description, capacity }),
+      'The room could not be saved.',
+    );
   }
 
-
-  async createRoom(
-    area_id: number,
-    room_name: string,
-    description: string,
-    capacity: number,
-    date: Date
-  ) {
-    const request$ = this.http.post<ResponseMsg>(`${this.apiUrl}createroom`, {
-      area_id,
-      room_name,
-      description,
-      capacity
-    });
-    await this.handleRequest(request$, 'Failed to create room');
-  }
-
-  async deleteRoom(roomId: number) {
-      const request$ = this.http.delete<ResponseMsg>(`${this.apiUrl}deleteroom/${roomId}`);
-    await this.handleRequest(request$, 'Failed to delete room');
-  }
-
-  async updateRoom(room_id: number, room_name: string, description: string, capacity: number, area_id: number) {
-    const request$ = this.http.post<string>(`${this.apiUrl}updateroom`, {
-        room_id,
-        area_id,
-        room_name,
-        description,
-        capacity
-      });
-    await this.handleRequest(request$, 'Failed to update room');
+  /** Not routed by the backend yet (CLAUDE.md, "Known gaps"); works in the demo. */
+  saveFloorPlan(area_id: number, image: string, description: string): Promise<boolean> {
+    return this.run(
+      this.http.post<ResponseMsg>(`${this.apiUrl}floorplan/${area_id}`, { image, description }),
+      'The floor plan could not be saved.',
+    );
   }
 }

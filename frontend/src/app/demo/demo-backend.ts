@@ -36,6 +36,7 @@ const ROUTES: [method: string, pattern: string, handler: Handler][] = [
   ['POST', 'read/overviewday', (db, b) => ({ result: db.overviewDay(dayKey(b['date'])) })],
   ['POST', 'read/overviewweek', (db, b) => ({ result: db.overviewWeek(dayKey(b['date'])) })],
   ['GET', 'read/users', db => ({ result: db.users() })],
+  ['GET', 'read/floorplans', db => ({ result: db.floorPlans() })],
 
   // Booking
   ['POST', 'update/joinroom_id', (db, b) =>
@@ -50,9 +51,8 @@ const ROUTES: [method: string, pattern: string, handler: Handler][] = [
   ['DELETE', 'delete/joinroom/{n}', (db, _b, [id]) => db.leave(Number(id)) ? OK : undefined],
 
   // Administration
-  ['GET', 'admin/rangedefaultentries', db => ({ RangeOfDefaultEntries: db.range() })],
-  ['POST', 'admin/setdefaultentries', (db, b) => { db.setRange(b['start'], b['end']); return OK; }],
-  ['DELETE', 'admin/deletedefaultentries', db => { db.clearRange(); return OK; }],
+  ['POST', 'admin/floorplan/{n}', (db, b, [id]) =>
+    db.saveFloorPlan(Number(id), String(b['image'] ?? ''), String(b['description'] ?? '')) ? OK : undefined],
   ['POST', 'admin/createarea', (db, b) => { db.createArea(String(b['area_name'] ?? '')); return OK; }],
   ['POST', 'admin/updatearea/{n}', (db, b, [id]) => db.updateArea(Number(id), String(b['area_name'] ?? '')) ? OK : undefined],
   ['DELETE', 'admin/deletearea/{n}', (db, _b, [id]) => db.deleteArea(Number(id)) ? OK : undefined],

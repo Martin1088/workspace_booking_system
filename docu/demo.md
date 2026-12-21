@@ -20,8 +20,10 @@ no MySQL and no Authentik, only Node.
   the data.
 - Hash routing (`#/today`), because GitHub Pages cannot send unknown paths back to
   `index.html`.
-- `demo-assets/assets/*.jpeg` are sample floor plans for the *Office Layout* page,
-  copied into the demo build only.
+- `demo-assets/assets/*.jpeg` are sample floor plans for the *Offices* page,
+  copied into the demo build only. `DemoDb` seeds them as uploaded plans with a
+  description; an admin can upload another picture, which stays in memory as a
+  data URL until the next reload.
 - The production build never compiles `app.config.demo.ts`, so no seed data ends up
   in the real bundle. `DEMO_MODE` and `DEMO_CONTROLS` default to `false`/`null` there.
 

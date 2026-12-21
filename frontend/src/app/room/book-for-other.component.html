@@ -1,0 +1,24 @@
+<div class="page-head">
+  <a class="back-link" [routerLink]="['/room', roomId]" [queryParams]="{ date: key }"><span aria-hidden="true">‹ </span>{{ ctx?.room?.room_name ?? 'Room' }}</a>
+  <h1>Book for someone else</h1>
+  <p class="sub">{{ ctx ? ctx.room.room_name + ', ' + ctx.area.area_name + ', ' : '' }}{{ longDay(date) }}</p>
+</div>
+
+<div class="page-body">
+  <form class="form-panel" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="person">Person</label>
+      <select id="person" name="person" [(ngModel)]="person"
+              [attr.aria-invalid]="error ? 'true' : null" [attr.aria-describedby]="error ? 'person-error' : null">
+        <option value="">Choose a person</option>
+        @for (p of choices; track p) {
+          <option [value]="p">{{ displayName(p) }}</option>
+        }
+      </select>
+      @if (error) {
+        <p class="error" id="person-error">{{ error }}</p>
+      }
+    </div>
+    <button type="submit" class="btn btn-block" [attr.aria-disabled]="busy ? 'true' : null">Book the desk</button>
+  </form>
+</div>
