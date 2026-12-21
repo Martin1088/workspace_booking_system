@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { LoadingModalComponent } from './loading-modal.component';
+import { testProviders } from '../../../testing/test-providers';
 
 describe('LoadingModalComponent', () => {
   let component: LoadingModalComponent;
@@ -8,7 +9,8 @@ describe('LoadingModalComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [LoadingModalComponent]
+      imports: [LoadingModalComponent],
+      providers: testProviders,
     })
     .compileComponents();
     

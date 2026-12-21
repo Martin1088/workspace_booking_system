@@ -1,35 +1,37 @@
-import {Component, inject} from '@angular/core';
-import {navAdmin, navUser} from '../models/roomplanner';
-import {AuthService} from '../services/auth.service';
-import {Router, RouterOutlet} from '@angular/router';
-import {NavbarComponent} from '../navbar/navbar.component';
-import {FetchService} from '../services/fetch.service';
-import {AdminService} from '../services/admin.service';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { navAdmin, navUser } from '../models/roomplanner';
+import { AuthService } from '../services/auth.service';
+import { Router, RouterOutlet } from '@angular/router';
+import { NavbarComponent } from '../navbar/navbar.component';
+import { FetchService } from '../services/fetch.service';
+import { AdminService } from '../services/admin.service';
 
 @Component({
   selector: 'app-layout',
-  imports: [
-    RouterOutlet, NavbarComponent
-  ],
+  imports: [RouterOutlet, NavbarComponent],
   templateUrl: './layout.component.html',
-  styleUrl: './layout.component.scss'
+  changeDetection: ChangeDetectionStrategy.Eager,
+  styleUrl: './layout.component.scss',
 })
 export class LayoutComponent {
   private router = inject(Router);
   isAdmin = false;
-  info: string = "";
+  info: string = '';
 
-  constructor(private fetchService: FetchService, private adminService: AdminService) {
-    this.fetchService.info$.subscribe(info => {
+  constructor(
+    private fetchService: FetchService,
+    private adminService: AdminService,
+  ) {
+    this.fetchService.info$.subscribe((info) => {
       this.info = info ?? '';
     });
     this.isAdmin = this.adminService.getAdminValue();
   }
 
-// List of routes where navbar should be hidden
+  // List of routes where navbar should be hidden
   private hiddenRoutes = ['/login', '/register'];
 
-// Use a function (or computed signal) to check current route
+  // Use a function (or computed signal) to check current route
   hideNavbar(): boolean {
     return this.hiddenRoutes.includes(this.router.url);
   }

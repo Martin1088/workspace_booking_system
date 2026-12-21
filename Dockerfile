@@ -1,4 +1,7 @@
-FROM lukemathwalker/cargo-chef:latest-rust-bookworm AS chef
+# Rust is pinned: loco 0.15 pulls in redis 0.22 (via rusty-sidekiq), which newer
+# compilers reject (E0277 `!: FromRedisValue`, rust-lang/rust#148922). Raise it
+# together with the loco upgrade, not on its own.
+FROM lukemathwalker/cargo-chef:latest-rust-1.97.0-bookworm AS chef
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -13,7 +16,7 @@ FROM chef AS builder
 COPY --from=planner /app/recipe.json recipe.json
 RUN cargo chef cook --release --recipe-path recipe.json
 
-RUN curl -fsSL https://deb.nodesource.com/setup_20.x | bash - \
+RUN curl -fsSL https://deb.nodesource.com/setup_24.x | bash - \
   && apt-get update \
   && apt-get install -y --no-install-recommends nodejs \
   && rm -rf /var/lib/apt/lists/*
@@ -29,6 +32,9 @@ WORKDIR /app/frontend
 RUN npm run build
 
 WORKDIR /app
+# Read by App::app_version() at compile time (option_env!), shown as "0.2.0 (abc1234)".
+ARG BUILD_SHA=dev
+ENV BUILD_SHA=${BUILD_SHA}
 RUN cargo build --release --bin workspace_booking_system-cli
 
 FROM gcr.io/distroless/cc-debian12:nonroot AS runtime

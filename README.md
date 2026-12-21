@@ -1,7 +1,7 @@
 ![Workspace Booking System Logo](docu/assets/4F74300B-2CF4-4524-BFD0-0AD02A6755C2.png)
 # Working Space Booking System
 
-![Build](https://img.shields.io/github/actions/workflow/status/Martin1088/workingspace_booking_system/ghcr-docker.yml?branch=main)
+![Build](https://img.shields.io/github/actions/workflow/status/Martin1088/workspace_booking_system/ghcr-docker.yml?branch=main)
 ![Rust](https://img.shields.io/badge/Rust-1.80+-orange)
 ![Angular](https://img.shields.io/badge/Angular-17+-red)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5-blue)
@@ -15,6 +15,10 @@ Before flexible working for all departmental employees across all sites was hind
 Additionally, the booking procedure itself was time-consuming and did not allow for spontaneous reservations, reducing overall efficiency and flexibility.
 
 Now it is a modern and fast webservice.
+
+**[Try the live demo](https://martin1088.github.io/workspace_booking_system/)**: the frontend with sample data and no server. Pick a role (user or admin) and click around. Details: [docu/demo.md](docu/demo.md).
+
+Changes are listed in [CHANGELOG.md](CHANGELOG.md); how a release is made is in [docu/releasing.md](docu/releasing.md).
 
 ---
 ![preview](docu/assets/Preview.png)

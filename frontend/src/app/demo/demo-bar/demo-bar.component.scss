@@ -1,0 +1,11 @@
+.demo-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding: 0.5rem 1rem;
+  background: #fff3cd;
+  color: #3d2e00;
+  border-bottom: 2px solid #997404;
+}

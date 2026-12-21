@@ -1,11 +1,18 @@
-import { Component, Input, Output, EventEmitter } from '@angular/core';
-import {CommonModule} from '@angular/common';
-import {RouterLink, RouterLinkActive} from "@angular/router";
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
   selector: 'app-navbar',
   templateUrl: './navbar.component.html',
-  imports: [CommonModule, RouterLink, RouterLinkActive]
+  changeDetection: ChangeDetectionStrategy.Eager,
+  imports: [RouterLink, RouterLinkActive],
 })
 export class NavbarComponent {
   @Input() navItems: { routes: string; label: string }[] = [];

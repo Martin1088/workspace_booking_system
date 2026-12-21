@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { HeaderJoinSelectComponent } from './header-join-select.component';
+import { testProviders } from '../../../testing/test-providers';
 
 describe('HeaderJoinSelectComponent', () => {
   let component: HeaderJoinSelectComponent;
@@ -8,7 +9,8 @@ describe('HeaderJoinSelectComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [HeaderJoinSelectComponent]
+      imports: [HeaderJoinSelectComponent],
+      providers: testProviders,
     })
     .compileComponents();
     

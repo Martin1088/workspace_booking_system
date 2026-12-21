@@ -18,11 +18,9 @@
         (click)="setDefaultEntries()"
         [disabled]="loading"
       >
-        <span
-          *ngIf="loading"
-          class="spinner-border spinner-border-sm"
-          role="status"
-        ></span>
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+        }
         Set Default Entry
       </button>
 
@@ -37,14 +35,11 @@
         (click)="deleteEntries()"
         [disabled]="loading"
       >
-        <span
-          *ngIf="loading"
-          class="spinner-border spinner-border-sm"
-          role="status"
-        ></span>
+        @if (loading) {
+          <span class="spinner-border spinner-border-sm" role="status"></span>
+        }
         Delete Entry
       </button>
-
     </div>
   </div>
 </div>

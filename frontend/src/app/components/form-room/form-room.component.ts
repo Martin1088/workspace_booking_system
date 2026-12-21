@@ -1,16 +1,22 @@
-import { Component, Input } from '@angular/core';
-import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import {AdminService} from '../../services/admin.service';
-import {FetchService} from '../../services/fetch.service';
-import {LoadingModalComponent} from '../loading-modal/loading-modal.component';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
+import {
+  FormBuilder,
+  FormGroup,
+  FormsModule,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
+import { AdminService } from '../../services/admin.service';
+import { FetchService } from '../../services/fetch.service';
 
 @Component({
   selector: 'app-form-room',
   standalone: true,
-  imports: [FormsModule, ReactiveFormsModule, LoadingModalComponent],
+  imports: [FormsModule, ReactiveFormsModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   templateUrl: './form-room.component.html',
 })
-
 export class FormRoomComponent {
   @Input() areaId!: number;
   @Input() date!: Date;
@@ -19,7 +25,11 @@ export class FormRoomComponent {
   successMessage = '';
   errorMessage = '';
 
-  constructor(private fb: FormBuilder, private adminService: AdminService, private fetchService: FetchService) {
+  constructor(
+    private fb: FormBuilder,
+    private adminService: AdminService,
+    private fetchService: FetchService,
+  ) {
     this.roomForm = this.fb.group({
       roomName: ['', [Validators.required]],
       description: [''],
@@ -35,18 +45,18 @@ export class FormRoomComponent {
     this.submitted = true;
     this.successMessage = '';
     this.errorMessage = '';
-    console.log("area id: ", this.areaId);
+    console.log('area id: ', this.areaId);
     console.log(this.areaId);
     if (this.roomForm.invalid) return;
 
     try {
-      const {roomName, description, capacity } = this.roomForm.value;
+      const { roomName, description, capacity } = this.roomForm.value;
       await this.adminService.createRoom(
         this.areaId,
         roomName,
         description,
         capacity,
-        this.date
+        this.date,
       );
       this.successMessage = 'Room created successfully!';
       this.roomForm.reset();

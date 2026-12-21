@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { AdminFnComponent } from './admin-fn.component';
+import { testProviders } from '../../../testing/test-providers';
 
 describe('AdminFnComponent', () => {
   let component: AdminFnComponent;
@@ -8,7 +9,8 @@ describe('AdminFnComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AdminFnComponent]
+      imports: [AdminFnComponent],
+      providers: testProviders,
     })
     .compileComponents();
     
