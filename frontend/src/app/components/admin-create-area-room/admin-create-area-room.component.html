@@ -4,7 +4,7 @@
   @for (res of responseMrbs; track res) {
     <div class="card mx-auto">
       <div class="card-body">
-        <h3 class="card-title">Edit {{ res.area_name }} (ID: {{ res.id }})</h3>
+        <h2 class="card-title h3">Edit {{ res.area_name }} (ID: {{ res.id }})</h2>
         <button
           class="btn btn-primary mb-3"
           (click)="deleteSelectedArea(res.area_name, res.id)"
@@ -13,14 +13,14 @@
           @if (loading) {
             <span class="spinner-border spinner-border-sm"></span>
           }
-          Delete Area
+          Delete Area<span class="visually-hidden"> {{ res.area_name }}</span>
         </button>
         <div class="table-responsive-lg">
           <table class="table table-bordered">
             <thead class="table-light">
               <tr>
-                <th>Room</th>
-                <th>Data</th>
+                <th scope="col">Room</th>
+                <th scope="col">Data</th>
               </tr>
             </thead>
             <tbody>
@@ -36,7 +36,7 @@
                       @if (loading) {
                         <span class="spinner-border spinner-border-sm"></span>
                       }
-                      Delete Room
+                      Delete Room<span class="visually-hidden"> {{ room.room_name }}</span>
                     </button>
                   </td>
                   <td>

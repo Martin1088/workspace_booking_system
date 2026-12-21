@@ -2,6 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TodayComponent } from './today.component';
 import { testProviders } from '../../testing/test-providers';
+import { expectNoAxeViolations } from '../../testing/a11y';
 
 describe('TodayComponent', () => {
   let component: TodayComponent;
@@ -21,5 +22,9 @@ describe('TodayComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('has no axe violations', async () => {
+    await expectNoAxeViolations(fixture);
   });
 });

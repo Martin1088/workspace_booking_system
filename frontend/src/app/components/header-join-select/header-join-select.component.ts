@@ -4,6 +4,8 @@ import { FormsModule } from '@angular/forms';
 import { Room } from '../../models/roomplanner';
 import { FetchService } from '../../services/fetch.service';
 
+let nextId = 0;
+
 @Component({
   selector: 'app-header-join-select',
   standalone: true,
@@ -13,6 +15,8 @@ import { FetchService } from '../../services/fetch.service';
   styleUrls: ['./header-join-select.component.css'],
 })
 export class HeaderJoinSelectComponent {
+  /** Prefix for this instance's element ids: one is rendered per area card and weekday. */
+  readonly uid = `join-${nextId++}`;
   @Input() res!: Room[];
   @Input() users!: string[];
   @Input() cardDate!: string;

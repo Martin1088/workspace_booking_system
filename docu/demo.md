@@ -49,7 +49,10 @@ kill %1 && rm -rf serve
 
 `check:demo` (`tools/demo-network-check.mjs`) opens the bundle in Chromium, picks
 both roles, visits every page, books a desk and cancels it. It fails on any request
-to `/api/` and on any console error.
+to `/api/`, on any console error, and on any axe-core violation (WCAG 2.1 A/AA plus
+best practices) on a page; it also checks the skip link. `just demo-check` builds,
+serves and runs it in one step. The same check runs on every pull request
+(`frontend.yml`).
 
 ## Deployment
 

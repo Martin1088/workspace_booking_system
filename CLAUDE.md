@@ -4,6 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Commands
 
+A `justfile` at the repo root wraps the commands below (`just` lists them, grouped into
+frontend / backend / demo / docker / release). `just ci` runs what the frontend CI runs: a11y lint,
+unit tests, production build, demo build and the demo browser check. Backend recipes read
+`docker/.env` if present and default `DATABASE_URL` to the compose MySQL (`just db`).
+
 ### Backend (Rust, Loco) - from the repo root
 
 ```bash
@@ -26,6 +31,8 @@ npm start                        # dev server :4200, proxies /api -> :5150 (prox
 npx ng build                     # production build -> dist/frontend/browser
 npx ng test --watch=false        # Karma + headless Chrome
 npx ng test --watch=false --include="**/guard.service.spec.ts"
+npm run lint:a11y                # template accessibility rules, errors only - the CI gate
+npm run lint                     # everything; TypeScript style findings are warnings, exit 0
 ```
 
 Don't pass `--browsers=...`: `karma.conf.js` picks `ChromeHeadlessNoSandbox` when running as
@@ -39,7 +46,7 @@ npx ng serve --configuration demo                  # demo on :4200, no backend n
 npm run build:demo                                 # base href /workspace_booking_system/
 mkdir -p serve && ln -sfn "$PWD/dist/demo/browser" serve/workspace_booking_system
 (cd serve && python3 -m http.server 8099 --bind 127.0.0.1) &
-npm run check:demo                                 # Playwright; fails on any /api/ request
+npm run check:demo                                 # Playwright; fails on any /api/ request or axe violation
 ```
 
 ### Local stack
@@ -150,10 +157,50 @@ The frontend calls endpoints the backend does not route (they work only in the d
 - **Backend tests** (`tests/`) are Loco's generated auth/model tests with `insta` snapshots
   (`tests/**/snapshots/`). Review snapshot changes with `cargo insta review`.
 
+## Accessibility
+
+Three automated layers, each catching what the one below cannot:
+
+- **Template lint** (`npm run lint:a11y`, CI gate) - angular-eslint's accessibility preset over
+  every `.html` in `src/` (`eslint.config.js`). All templates pass, so any finding is a regression.
+- **axe-core in component specs** - every component spec ends with
+  `it('has no axe violations', ...)` calling `expectNoAxeViolations(fixture)` from
+  `src/testing/a11y.ts`. Add it to every new component spec. The helper switches off page-level
+  rules (landmarks, h1, lang, title), which mean nothing for a fragment, and reports
+  id/impact/selector instead of node HTML. The specs render without data.
+- **Full-page axe on the demo** (`tools/demo-network-check.mjs`, `npm run check:demo`) - every page
+  as both roles, complete and filled with the seed bookings, WCAG 2.1 A/AA plus axe's
+  best-practice rules (one `main`, one `h1`, everything inside landmarks). It also checks that
+  the skip link is the first Tab stop after the demo bar and moves focus to `#main-content`.
+
+Automated rules catch roughly a third of real barriers; keyboard and screen-reader passes are
+still manual. Rules for templates:
+
+- **Landmarks** - `LayoutComponent` holds the skip link, `<header>` (navbar) and
+  `<main id="main-content" tabindex="-1">`; pages outside the layout (`login`, `register`) wrap
+  themselves in `<main>`. The skip link focuses `#main-content` itself, because with hash
+  routing a plain `href="#main-content"` would be read as a route.
+- **Headings** - exactly one `<h1>` per page (the page title), cards `<h2>`, sub-sections `<h3>`.
+  Keep Bootstrap's look with a class (`<h1 class="h2">`) instead of picking the level by size.
+- **Labels** - every input and select has a `<label for>`; ids must be unique on the page.
+  Components rendered once per card or day (`HeaderJoinSelectComponent`) build ids from a
+  per-instance `uid`; repeated blocks use the record id (`'book-room-' + res.id`).
+- **Buttons** - actions are `<button type="button">`, never a clickable `<a>` without `href`.
+  Repeated buttons ("Delete") carry a `visually-hidden` suffix naming their target, and the
+  visible text stays the start of the name (WCAG 2.5.3). A button that shows only a spinner while
+  loading keeps a `visually-hidden` text, so it never has an empty name.
+- **Tables** - `<th scope="col">`, a `visually-hidden` `<caption>` where the context is not obvious.
+- **Meaning not by symbol alone** - the "fully booked" emoji is `aria-hidden` with
+  `visually-hidden` text next to it.
+- **Contrast** - no light text (`btn-outline-light`, `text-white`) on `bg-info` panels; use
+  `btn-dark` / `btn-outline-dark` there.
+- **Active nav link** - `ariaCurrentWhenActive="page"` next to `routerLinkActive`.
+
 ## CI (`.github/workflows/`)
 
-- `frontend.yml` - `ng test`, production build, demo build on PRs and pushes to main/develop.
-- `demo-pages.yml` - builds the demo, runs `check:demo`, deploys to GitHub Pages on pushes to
+- `frontend.yml` - `lint:a11y`, `ng test`, production build, demo build and `check:demo` on PRs
+  and pushes to main/develop.
+- `demo-pages.yml` - `lint:a11y`, builds the demo, runs `check:demo`, deploys to GitHub Pages on pushes to
   `main` touching `frontend/` (one-time: Settings -> Pages -> Source: GitHub Actions).
 - `ghcr-docker.yml` - builds `Dockerfile` only: `:develop` from `develop`, `:main` from `main`;
   pull requests build without pushing. Don't add `Dockerfile.dev` back to CI.

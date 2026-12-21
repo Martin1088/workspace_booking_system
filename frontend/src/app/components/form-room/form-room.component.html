@@ -1,10 +1,10 @@
 <div class="bg-info p-3 rounded border border-dark">
-  <h3>Create a New Room {{ areaId }}</h3>
+  <h3 [id]="'room-form-heading-' + areaId">Create a New Room {{ areaId }}</h3>
   <form
     [formGroup]="roomForm"
     (ngSubmit)="onSubmit()"
     novalidate
-    aria-labelledby="roomFormHeading"
+    [attr.aria-labelledby]="'room-form-heading-' + areaId"
   >
     <!-- Success and Error Messages -->
     @if (successMessage) {

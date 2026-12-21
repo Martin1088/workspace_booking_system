@@ -1,9 +1,10 @@
 <div class="table-responsive-lg">
   <table class="table table-bordered table-striped table-hover">
+    <caption class="visually-hidden">Rooms and who has joined them</caption>
     <thead class="bg-dark text-white">
       <tr class="bg-secondary text-light">
-        <th>Room</th>
-        <th>Participants</th>
+        <th scope="col">Room</th>
+        <th scope="col">Participants</th>
       </tr>
     </thead>
     <tbody>
@@ -13,7 +14,7 @@
             {{ room.room_name }}<br />
             {{ room.description }}
             @if (room.capacity <= room.participants.length) {
-              <span>⚠️</span>
+              <span aria-hidden="true">⚠️</span><span class="visually-hidden">(fully booked)</span>
             }
           </td>
           <td>
@@ -28,12 +29,12 @@
                   @if (loading) {
                     <span
                       class="spinner-border spinner-border-sm"
-                      role="status"
                       aria-hidden="true"
                     ></span>
+                    <span class="visually-hidden">Deleting</span>
                   }
                   @if (!loading) {
-                    <span>Delete</span>
+                    <span>Delete</span><span class="visually-hidden"> {{ getName(p.username) }} from {{ room.room_name }}</span>
                   }
                 </button>
               </div>

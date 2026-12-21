@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "build:demo": "ng build --configuration demo --base-href=/workspace_booking_system/",
-    "check:demo": "node tools/demo-network-check.mjs"
+    "check:demo": "node tools/demo-network-check.mjs",
+    "lint": "eslint . --format unix",
+    "lint:a11y": "eslint \"src/**/*.html\" --format unix --max-warnings 0"
   },
   "private": true,
   "dependencies": {
@@ -32,7 +34,12 @@
     "@angular/cli": "^22.3.2",
     "@angular/compiler-cli": "^22.3.4",
     "@angular/localize": "^22.3.4",
+    "@eslint/js": "^10.0.1",
     "@types/jasmine": "~5.1.0",
+    "angular-eslint": "^22.8.0",
+    "axe-core": "^4.14.1",
+    "eslint": "^10.17.0",
+    "eslint-formatter-unix": "^9.0.1",
     "istanbul-lib-instrument": "^6.0.3",
     "jasmine-core": "~5.6.0",
     "karma": "~6.4.0",
@@ -40,6 +47,7 @@
     "karma-coverage": "~2.2.0",
     "karma-jasmine": "~5.1.0",
     "karma-jasmine-html-reporter": "~2.1.0",
-    "typescript": "~6.0.3"
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0"
   }
 }

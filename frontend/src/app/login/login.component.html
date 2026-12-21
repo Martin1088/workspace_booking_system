@@ -1,7 +1,8 @@
+<main>
 <div class="d-flex flex-row justify-content-center">
   <div class="card mx-auto border-info mb-3">
     <div class="card-body">
-      <h3 class="card-title">Login</h3>
+      <h1 class="card-title h3">Login</h1>
       <div class="bg-info p-3 rounded border border-dark">
         @if (defaultLogin) {
         <form (ngSubmit)="onLogin()" #loginForm="ngForm" novalidate>
@@ -16,7 +17,7 @@
           <div class="d-flex gap-2">
             <button type="submit" class="btn btn-primary">Login default</button>
             <a [routerLink]="['/register']"
-               class="btn btn-outline-light"
+               class="btn btn-outline-dark"
                [class.disabled]="isDisabled"
                [attr.aria-disabled]="isDisabled">
               Register
@@ -34,9 +35,10 @@
             }
           </div>
         } @else {
-          <a class="btn btn-outline-light" (click)="onOAuthLogin()">Login to your workspace with OAuth</a>
+          <button type="button" class="btn btn-dark" (click)="onOAuthLogin()">Login to your workspace with OAuth</button>
         }
       </div>
     </div>
   </div>
 </div>
+</main>

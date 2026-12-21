@@ -24,6 +24,12 @@ publish. Earlier work predates this file and is only in the git log.
   release. The tag publishes the image as `vX.Y.Z` and `latest` on GHCR and
   Docker Hub.
 - Images report their commit next to the version (`0.2.0 (abc1234…)`).
+- A skip link ("Skip to main content") as the first Tab stop on every signed-in
+  page, and page landmarks (`header`, `main`) for screen-reader navigation.
+- Automated accessibility checks in CI: angular-eslint's template rules, axe-core
+  in every component test, and axe on every page of the demo for both roles.
+- A `justfile` with recipes for the frontend, backend, demo, Docker stack and
+  releases; `just ci` runs the frontend CI checks locally.
 
 ### Changed
 
@@ -39,6 +45,15 @@ publish. Earlier work predates this file and is only in the git log.
 
 ### Fixed
 
+- Accessibility: every form field has a label (date pickers, the weekly
+  repeat slider, the default-entry and delete-range dates); labels in the
+  per-day booking cards point to their own fields instead of the first card's.
+- Accessibility: each page has one top-level heading and a consistent heading
+  order; the OAuth login is a real button and reachable by keyboard; the login
+  buttons have enough contrast on the blue panel.
+- Accessibility: "Delete" buttons say whom they remove and from which room, a
+  fully booked room is announced, buttons keep a name while loading, and the
+  active navigation link is announced as the current page.
 - Admin page: the messages after creating a room were never shown.
 - The week view no longer fails when it is opened before the day view.
 - Office floor plans load when the app is served under a sub-path.

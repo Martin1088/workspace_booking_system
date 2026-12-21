@@ -1,6 +1,8 @@
 # Frontend checks on every pull request and on pushes to main/develop:
-# unit tests (Karma + headless Chrome), the production build and the demo build.
-# The demo's own browser check runs in demo-pages.yml before it deploys.
+# accessibility lint of the templates, unit tests (Karma + headless Chrome, with
+# axe-core in every component spec), the production build, and the demo build
+# clicked through in a real browser (no /api/ request, no axe violation on any
+# page). demo-pages.yml repeats the browser check before it deploys.
 name: Frontend
 
 on:
@@ -36,6 +38,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # angular-eslint's accessibility rules over every template - the gate. The
+      # general `npm run lint` is advisory (pre-existing TypeScript style debt)
+      # and deliberately not run here.
+      - name: Lint templates for accessibility
+        run: npm run lint:a11y
+
       # karma.conf.js picks the launcher; the runner has Chrome on PATH.
       - name: Unit tests
         run: npx ng test --watch=false
@@ -45,3 +53,11 @@ jobs:
 
       - name: Demo build
         run: npm run build:demo
+
+      - name: Demo in a browser (no backend calls, full-page axe)
+        run: |
+          npm i --no-save playwright
+          npx playwright install --with-deps chromium
+          mkdir -p serve && ln -sfn "$PWD/dist/demo/browser" serve/workspace_booking_system
+          (cd serve && python3 -m http.server 8099 --bind 127.0.0.1) &
+          npm run check:demo

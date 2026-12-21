@@ -20,6 +20,8 @@ Now it is a modern and fast webservice.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md); how a release is made is in [docu/releasing.md](docu/releasing.md).
 
+Common tasks have [just](https://just.systems) recipes: run `just` for the list, `just ci` for the frontend checks CI runs (accessibility lint, tests, builds, demo check with axe).
+
 ---
 ![preview](docu/assets/Preview.png)
 ---
