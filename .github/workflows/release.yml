@@ -1,0 +1,130 @@
+# A pushed v* tag is the release. Nothing here decides what to publish: the tag
+# name is the version, and ./release.sh is what creates it (docu/releasing.md).
+#
+#   1. checks the tag against Cargo.toml and the Helm chart
+#   2. runs the frontend tests (the image build runs none)
+#   3. builds `Dockerfile` for amd64 + arm64 and pushes
+#        ghcr.io/martin1088/workspace-booking-system:vX.Y.Z (+ :latest)
+#        martinjurk/workspace-booking-system:vX.Y.Z         (+ :latest)
+#
+# A pre-release tag such as v1.0.0-rc1 does not move :latest.
+name: Release (image)
+
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: read
+  packages: write
+
+env:
+  GHCR_IMAGE: ghcr.io/martin1088/workspace-booking-system
+  DOCKERHUB_IMAGE: martinjurk/workspace-booking-system
+
+# Never cancel a release build halfway through a push.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    name: Version and tests
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Derive version from the tag
+        id: version
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          case "$version" in
+            *-*) echo "prerelease=true" >> "$GITHUB_OUTPUT" ;;
+            *)   echo "prerelease=false" >> "$GITHUB_OUTPUT" ;;
+          esac
+
+      # The acceptance criterion, as a check rather than a claim: what the
+      # binary calls itself (CARGO_PKG_VERSION) is what the image is tagged with.
+      - name: Version matches the tag
+        run: |
+          want="${{ steps.version.outputs.version }}"
+          cargo_version="$(cargo metadata --no-deps --format-version 1 \
+            | jq -r '.packages[] | select(.name=="workspace_booking_system") | .version')"
+          chart_version="$(awk -F'"' '/^appVersion:/ { print $2 }' charts/workspace-booking/Chart.yaml)"
+          echo "tag $want, Cargo.toml $cargo_version, Chart appVersion $chart_version"
+          [ "$cargo_version" = "$want" ] || { echo "::error::Cargo.toml says $cargo_version, tag says $want"; exit 1; }
+          [ "$chart_version" = "$want" ] || { echo "::error::Chart appVersion says $chart_version, tag says $want"; exit 1; }
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Frontend tests
+        working-directory: frontend
+        run: |
+          npm ci
+          npx ng test --watch=false
+
+  image:
+    name: Build and push image
+    needs: verify
+    runs-on: ubuntu-latest
+    env:
+      DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Docker Hub is optional: without the secrets the release goes to GHCR only.
+      - name: Log in to Docker Hub
+        if: ${{ env.DOCKERHUB_USERNAME != '' }}
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+
+      - name: Image tags
+        id: tags
+        run: |
+          tags="${GHCR_IMAGE}:${GITHUB_REF_NAME}"
+          [ "${{ needs.verify.outputs.prerelease }}" = "true" ] || tags="${tags},${GHCR_IMAGE}:latest"
+          if [ -n "$DOCKERHUB_USERNAME" ]; then
+            tags="${tags},${DOCKERHUB_IMAGE}:${GITHUB_REF_NAME}"
+            [ "${{ needs.verify.outputs.prerelease }}" = "true" ] || tags="${tags},${DOCKERHUB_IMAGE}:latest"
+          else
+            echo "::warning::DOCKERHUB_USERNAME is not set - publishing to GHCR only"
+          fi
+          echo "tags=${tags}" >> "$GITHUB_OUTPUT"
+          echo "$tags" | tr ',' '\n'
+
+      - name: Build and push
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ${{ steps.tags.outputs.tags }}
+          labels: |
+            org.opencontainers.image.version=${{ needs.verify.outputs.version }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: |
+            BUILD_SHA=${{ github.sha }}
+          cache-from: type=gha,scope=image
+          cache-to: type=gha,mode=max,scope=image

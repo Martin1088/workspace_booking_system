@@ -55,7 +55,8 @@ Rust backend on **Loco 0.15** (Axum + SeaORM), **MySQL 8**, Angular 22 frontend 
 login through **OAuth2 (Authentik / Entra ID)**. Based on the PHP meeting-room system MRBS, whose
 tables it still uses. One image holds both: the backend serves the built SPA
 (`server.middlewares.static` + fallback in `config/*.yaml`). `Dockerfile` is the production image
-(cargo-chef layer caching, distroless runtime); `Dockerfile.dev` is the older single-stage build.
+(cargo-chef layer caching, distroless runtime) and the only one CI builds; `Dockerfile.dev` is the
+older single-stage build, kept for local debugging (`docker/docker-compose.yaml` uses it).
 Both install Node for the frontend build - keep it at 22.22+ (Angular 22), currently 24.
 `Dockerfile` pins Rust 1.97: newer compilers reject the `redis` 0.22 crate that Loco 0.15 pulls
 in, so don't move it to a floating `latest` tag before upgrading Loco. Helm chart in
@@ -154,11 +155,23 @@ The frontend calls endpoints the backend does not route (they work only in the d
 - `frontend.yml` - `ng test`, production build, demo build on PRs and pushes to main/develop.
 - `demo-pages.yml` - builds the demo, runs `check:demo`, deploys to GitHub Pages on pushes to
   `main` touching `frontend/` (one-time: Settings -> Pages -> Source: GitHub Actions).
-- `ghcr-docker.yml` - builds `Dockerfile` and `Dockerfile.dev` as a matrix; `Dockerfile` pushes
-  `latest` from `main` and `vX.Y.Z` from tags, `Dockerfile.dev` pushes `develop` from `develop`.
-  Pushed images are amd64 + arm64; pull requests build amd64 only, because arm64 runs under
-  QEMU and takes well over an hour for the Rust dependencies.
-- `dockerhub.yaml` - pushes `Dockerfile` to Docker Hub from `main`.
+- `ghcr-docker.yml` - builds `Dockerfile` only: `:develop` from `develop`, `:main` from `main`
+  (amd64 + arm64), pull requests amd64 only and no push, because arm64 runs under QEMU and
+  takes well over an hour for the Rust dependencies. Don't add `Dockerfile.dev` back to CI.
+- `release.yml` - on a pushed `v*` tag: checks tag = `Cargo.toml` = chart `appVersion`, runs the
+  frontend tests, pushes `vX.Y.Z` and `latest` (not for pre-releases) to GHCR and, if the
+  `DOCKERHUB_*` secrets are set, Docker Hub.
+
+## Releases and changelog
+
+`./release.sh <version>` (from `develop`) bumps `Cargo.toml`, `Cargo.lock` and the Helm chart,
+turns `## [Unreleased]` in `CHANGELOG.md` into the version's section, merges `develop` into `main`
+through a PR, tags `main`'s merge commit and creates the GitHub release; the tag triggers
+`release.yml`. Details in `docu/releasing.md`.
+
+**A user-facing change adds its line under `## [Unreleased]` in `CHANGELOG.md` in the same
+commit** (`Added` / `Changed` / `Fixed`) - never reconstructed at release time. Don't edit the
+version in `Cargo.toml` by hand; the release script owns it.
 
 ## Conventions
 
