@@ -39,6 +39,8 @@ export class AdminRoomComponent implements OnInit, OnDestroy {
   busy = false;
   confirming = false;
   found = true;
+  /** The name as saved; headings, the delete question and announcements use it, not the field being edited. */
+  savedName = '';
   private filled = false;
 
   get isNew(): boolean {
@@ -47,7 +49,7 @@ export class AdminRoomComponent implements OnInit, OnDestroy {
 
   get heading(): string {
     if (this.isNew) return `Add a room to ${this.areaName(this.areaId) ?? 'the office'}`;
-    return this.filled ? `Change ${this.name || 'room'}` : 'Change room';
+    return this.filled ? `Change ${this.savedName}` : 'Change room';
   }
 
   areaName(id: number | null): string | undefined {
@@ -60,6 +62,8 @@ export class AdminRoomComponent implements OnInit, OnDestroy {
       this.roomId = room ? Number(room) : null;
       this.areaId = params.get('areaId') ? Number(params.get('areaId')) : null;
       this.filled = false;
+      this.confirming = false;
+      this.error = '';
     }));
     this.subs.add(this.fetchService.responseMrbs$.subscribe(areas => {
       this.areas = areas;
@@ -78,6 +82,7 @@ export class AdminRoomComponent implements OnInit, OnDestroy {
       const room = area.rooms.find(r => r.id === this.roomId);
       if (room) {
         this.name = room.room_name;
+        this.savedName = room.room_name;
         this.description = room.description ?? '';
         this.capacity = room.capacity;
         this.areaId = area.id;
@@ -116,7 +121,7 @@ export class AdminRoomComponent implements OnInit, OnDestroy {
     const ok = await this.adminService.deleteRoom(this.roomId);
     this.busy = false;
     if (ok) {
-      this.announcer.announce(`${this.name} deleted.`);
+      this.announcer.announce(`${this.savedName} deleted.`);
       void this.router.navigate(['/admin-create']);
     }
   }

@@ -45,6 +45,8 @@ export class AdminOfficeComponent implements OnInit, OnDestroy {
     this.subs.add(this.route.paramMap.subscribe(params => {
       const id = params.get('id');
       this.areaId = id ? Number(id) : null;
+      this.confirming = false;
+      this.error = '';
     }));
     this.subs.add(this.fetchService.responseMrbs$.subscribe(areas => {
       const area = areas.find(a => a.id === this.areaId) ?? null;

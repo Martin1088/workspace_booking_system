@@ -39,9 +39,9 @@
     @if (!isNew) {
       @if (confirming) {
         <div class="confirm">
-          <p id="confirm-text" tabindex="-1">Delete {{ name }}? Its bookings are deleted too.</p>
+          <p id="confirm-text" tabindex="-1">Delete {{ savedName }}? Its bookings are deleted too.</p>
           <div class="actions">
-            <button type="button" class="btn btn-danger-outline" (click)="remove()">Delete {{ name }}</button>
+            <button type="button" class="btn btn-danger-outline" (click)="remove()">Delete {{ savedName }}</button>
             <button type="button" class="btn btn-secondary-outline" (click)="cancelDelete()">Keep it</button>
           </div>
         </div>

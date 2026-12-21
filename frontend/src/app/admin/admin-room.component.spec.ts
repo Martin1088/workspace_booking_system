@@ -47,6 +47,17 @@ describe('AdminRoomComponent', () => {
     expect(el.querySelector('.confirm')?.textContent).toContain('Delete Room 1.01?');
   });
 
+  it('keeps the saved name in the heading and the delete question while the field is edited', async () => {
+    const el = await open('/admin/room/1');
+    const input = el.querySelector<HTMLInputElement>('#room-name')!;
+    input.value = '';
+    input.dispatchEvent(new Event('input'));
+    el.querySelector<HTMLButtonElement>('#delete-room')!.click();
+    harness.detectChanges();
+    expect(el.querySelector('h1')?.textContent).toContain('Change Room 1.01');
+    expect(el.querySelector('.confirm')?.textContent).toContain('Delete Room 1.01?');
+  });
+
   it('names the office when adding a room', async () => {
     const el = await open('/admin/office/2/new-room');
     expect(el.querySelector('h1')?.textContent).toContain('Add a room to Heidelberg');
