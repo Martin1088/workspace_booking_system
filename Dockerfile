@@ -32,6 +32,9 @@ WORKDIR /app/frontend
 RUN npm run build
 
 WORKDIR /app
+# Read by App::app_version() at compile time (option_env!), shown as "0.2.0 (abc1234)".
+ARG BUILD_SHA=dev
+ENV BUILD_SHA=${BUILD_SHA}
 RUN cargo build --release --bin workspace_booking_system-cli
 
 FROM gcr.io/distroless/cc-debian12:nonroot AS runtime
